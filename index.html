@@ -62,6 +62,9 @@ button.picked{box-shadow:0 0 0 3px #cfae72}
 /* all buttons share one colour; deep rose only while hovered, or pressed on a phone */
 @media (hover:hover){a.btn:hover,button:not(.day):not(:disabled):hover{background:#7a3247;color:#fffaf6;border-color:#7a3247}}
 a.btn:active,button:not(.day):not(:disabled):active{background:#7a3247;color:#fffaf6;border-color:#7a3247}
+a.btn.white{background:#fffaf6;color:#7a3247;border-color:#cfae72}
+@media (hover:hover){a.btn.white:hover{background:#7a3247;color:#fffaf6;border-color:#7a3247}}
+a.btn.white:active{background:#7a3247;color:#fffaf6}
 </style>
 </head>
 <body>
@@ -170,20 +173,20 @@ const R=(name,list,o)=>Object.assign({name,list},o||{});
 const both=(names,o)=>names.map(n=>e(n[0],o.r,n[1],{sets:o.sets}));
 const data={
 home:[
-['Legs',[R('Leg day',[T('Side lunges',60,'sideLunge'),T('Sumo squat and arm circles',60,'sumoCircles'),T('Sumo squat and heel raise',60,'sumoHeel'),T('Lunges',60,'lunge'),T('Pilates frog presses',60,'frogPress'),T('Lying open and shut legs',60,'openShut')],{rounds:2})]],
-['Glutes',[R('Glute day',[T('Plank single leg lift',30,'plankLift'),T('Plank leg lift and cross',30,'plankCross'),T('Goblet squat pulse',30,'sumoPulse'),T('Single leg glute bridge',30,'oneBridge'),T('Glute bridge hold',30,'bridgeHold')],{rounds:3})]],
-['Arms',[R('Arm day',arms)]],
-['Abs',[R('Ab day',both([['Dead bugs','deadBug'],['Glute bridge','bridge'],['Glute bridge march','bridgeMarch'],['Alternate elbow to knee','bicycle'],['Plank','plank'],['Knee tuck to leg raise','tuckRaise'],['Reverse plank','reversePlank'],['Reverse plank to L sit','lsit']],{r:'30 reps',sets:3}))]],
-['Full body',[R('Full body',[e('Weighted left arm raise to squat','12 reps','sideRaise',{w:6}),e('Weighted right arm raise to squat','12 reps','sideRaise',{w:6}),e('Dumbbell Romanian deadlift','12 reps','hinge',{w:7}),e('Weighted curtsy lunges','15 reps','curtsy',{w:6}),e('Weighted standing alternating crunch','30 reps','standCrunch',{w:6}),e('Push ups','10 reps','pushup'),e('Hip dips','30 reps','hipDip')],{rounds:3,note:'2–5 kg dumbbells'})]]
+['Legs',[R('Leg day',[T('Side lunges',60,'sideLunge'),T('Sumo squat and arm circles',60,'sumoCircles'),T('Sumo squat and heel raise',60,'sumoHeel'),T('Lunges',60,'lunge'),T('Pilates frog presses',60,'frogPress'),T('Lying open and shut legs',60,'openShut')],{rounds:2,label:'Mat legs'})]],
+['Glutes',[R('Glute day',[T('Plank single leg lift',30,'plankLift'),T('Plank leg lift and cross',30,'plankCross'),T('Goblet squat pulse',30,'sumoPulse'),T('Single leg glute bridge',30,'oneBridge'),T('Glute bridge hold',30,'bridgeHold')],{rounds:3,label:'Mat glutes'})]],
+['Arms',[R('Arm day',arms,{label:'Dumbbell arms'})]],
+['Abs',[R('Ab day',both([['Dead bugs','deadBug'],['Glute bridge','bridge'],['Glute bridge march','bridgeMarch'],['Alternate elbow to knee','bicycle'],['Plank','plank'],['Knee tuck to leg raise','tuckRaise'],['Reverse plank','reversePlank'],['Reverse plank to L sit','lsit']],{r:'30 reps',sets:3}),{label:'Mat abs'})]],
+['Full body',[R('Full body',[e('Weighted left arm raise to squat','12 reps','sideRaise',{w:6}),e('Weighted right arm raise to squat','12 reps','sideRaise',{w:6}),e('Dumbbell Romanian deadlift','12 reps','hinge',{w:7}),e('Weighted curtsy lunges','15 reps','curtsy',{w:6}),e('Weighted standing alternating crunch','30 reps','standCrunch',{w:6}),e('Push ups','10 reps','pushup'),e('Hip dips','30 reps','hipDip')],{rounds:3,note:'2–5 kg dumbbells',label:'Dumbbell full body routine'})]]
 ],
 gym:[
-['Arms',[R('Arm day',arms)]],
+['Arms',[R('Arm day',arms,{label:'Standard arm routine'})]],
 ['Legs',[
-R('Legs 1',[T('Squat to lunge',45,'sqLunge'),T('Goblet squats',45,'squat',{w:7}),T('Sumo squat pulse',45,'sumoPulse'),T('Lateral lunge',45,'sideLunge')],{rounds:4,rest:15}),
-R('Legs 2',[e('Incline walk','30 min','walk',{t:1800}),e('Calf raises on side of treadmill','25 reps','calf',{sets:3}),e('Stretch','Take your time','stretch'),e('Plie squats','25 reps','sumo',{sets:3}),e('Curtsy lunge','12 reps','curtsy',{sets:3}),e('High knee lunge twist','12 reps','kneeTwist',{sets:3}),e('Inner thigh pulse up and down','15 reps','pliePulse',{sets:3}),e('Forward circles','15 reps','legCircle',{sets:3}),e('Backward circles','15 reps','legCircle',{sets:3,rev:1})])]],
-['Abs',[R('Ab day',[e('Run','1.6 km','run'),e('Weighted circles (weight plate)','20 each side','weightCircle'),e('Single leg march','30 each leg','march'),e('Knee taps','30 times','kneeTap'),T('Weighted dead bugs',60,'deadBug',{sets:3,w:6}),T('Bicycles',60,'bicycle',{sets:3}),e('Plank to knee tucks','12 reps','tuck',{sets:3}),e('Stretch','Take your time','stretch')])]],
-['Glutes',[R('Glute day',[e('Dumbbell Romanian deadlifts','10 reps · 10 kg each side','hinge',{sets:4,w:7}),e('Reverse lunge','10 reps · 5 kg each side','lunge',{sets:4,w:6}),e('Hip thrust','10 reps · 10–20 kg','thrust',{sets:4,w:10}),e('45 degree cable kickback','10 reps · 9 kg','cableKick',{sets:4}),e('Step ups','10 reps · 5–10 kg dumbbell','stepUp',{sets:4,w:6})])]],
-['Back',[R('Back day',both([['Rope face pulls','facePull'],['Seated cable rows','row'],['Single arm cable row','oneRow'],['Straight arm pull downs','straightPull'],['Wide grip lat pulldowns','pulldown']],{r:'8–12 reps',sets:3}))]]
+R('Legs 1',[T('Squat to lunge',45,'sqLunge'),T('Goblet squats',45,'squat',{w:7}),T('Sumo squat pulse',45,'sumoPulse'),T('Lateral lunge',45,'sideLunge')],{rounds:4,rest:15,label:'30 min legs'}),
+R('Legs 2',[e('Incline walk','30 min','walk',{t:1800}),e('Calf raises on side of treadmill','25 reps','calf',{sets:3}),e('Stretch','Take your time','stretch'),e('Plie squats','25 reps','sumo',{sets:3}),e('Curtsy lunge','12 reps','curtsy',{sets:3}),e('High knee lunge twist','12 reps','kneeTwist',{sets:3}),e('Inner thigh pulse up and down','15 reps','pliePulse',{sets:3}),e('Forward circles','15 reps','legCircle',{sets:3}),e('Backward circles','15 reps','legCircle',{sets:3,rev:1})],{label:'Legs and cardio'})]],
+['Abs',[R('Ab day',[e('Run','1.6 km','run'),e('Weighted circles (weight plate)','20 each side','weightCircle'),e('Single leg march','30 each leg','march'),e('Knee taps','30 times','kneeTap'),T('Weighted dead bugs',60,'deadBug',{sets:3,w:6}),T('Bicycles',60,'bicycle',{sets:3}),e('Plank to knee tucks','12 reps','tuck',{sets:3}),e('Stretch','Take your time','stretch')],{label:'Abs and cardio'})]],
+['Glutes',[R('Glute day',[e('Dumbbell Romanian deadlifts','10 reps · 10 kg each side','hinge',{sets:4,w:7}),e('Reverse lunge','10 reps · 5 kg each side','lunge',{sets:4,w:6}),e('Hip thrust','10 reps · 10–20 kg','thrust',{sets:4,w:10}),e('45 degree cable kickback','10 reps · 9 kg','cableKick',{sets:4}),e('Step ups','10 reps · 5–10 kg dumbbell','stepUp',{sets:4,w:6})],{label:'Full glute routine'})]],
+['Back',[R('Back day',both([['Rope face pulls','facePull'],['Seated cable rows','row'],['Single arm cable row','oneRow'],['Straight arm pull downs','straightPull'],['Wide grip lat pulldowns','pulldown']],{r:'8–12 reps',sets:3}),{label:'Full back routine'})]]
 ]};
 function steps(rt){
 const out=[];
@@ -363,7 +366,8 @@ const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function readLog(){try{const v=JSON.parse(localStorage.getItem(KEY));return Array.isArray(v)?v:[];}catch(err){return [];}}
 function writeLog(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true;}catch(err){alert('Could not save. Your browser may be blocking storage, for example in private mode.');return false;}}
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-const routines=()=>Object.entries(data).flatMap(([p,cats])=>cats.flatMap((c,i)=>c[1].map((rt,k)=>({key:p+'/'+i+'/'+k,rt,title:(p==='home'?'Home':'Gym')+' · '+c[0]+' · Variation '+(k+1)}))));
+const variation=(rt,k)=>rt.label||'Workout variation '+(k+1);
+const routines=()=>Object.entries(data).flatMap(([p,cats])=>cats.flatMap((c,i)=>c[1].map((rt,k)=>({key:p+'/'+i+'/'+k,rt,title:(p==='home'?'Home':'Gym')+' · '+c[0]+' · '+(rt.label||'Variation '+(k+1))}))));
 /* form for a new entry, or for editing the entry with the same id */
 function logForm(entry,heading){
 const list=routines();
@@ -440,13 +444,13 @@ if(place==='log'){if(c==='new')logForm({date:today()},'Log a workout');else logP
 const cats=Object.hasOwn(data,place)?data[place]:null;
 const title=place==='home'?'Home':'Gym';
 const rt=cats&&cats[c]&&cats[c][1][r];
-if(!cats){app.innerHTML='<div class="start"><p class="script">Your studio</p><h1>Where are we training?</h1><div class="row"><a class="btn" href="#home">Home</a><a class="btn alt" href="#gym">Gym</a></div><div class="row"><a class="btn alt" href="#log">My workout log</a></div></div>';}
+if(!cats){app.innerHTML='<div class="start"><p class="script">Your studio</p><h1>Where are we training?</h1><div class="row"><a class="btn red" href="#home">Home</a><a class="btn red" href="#gym">Gym</a></div><div class="row"><a class="btn white" href="#log">My workout log</a></div></div>';}
 else if(rt){
 const info=[rt.rounds&&rt.rounds+' rounds',rt.rest&&rt.rest+' sec rest',rt.note].filter(Boolean).join(' · ');
-app.innerHTML='<a class="back" href="#'+place+'">&larr; Back</a><h1>'+cats[c][0]+'</h1><p class="script">'+title+' · Workout variation '+(Number(r)+1)+'</p><p class="muted">'+info+'</p><div class="card"><ol>'+rt.list.map(x=>'<li>'+x.n+' <b>'+amount(x)+'</b></li>').join('')+'</ol></div><button id="go">Start workout</button>';
+app.innerHTML='<a class="back" href="#'+place+'">&larr; Back</a><h1>'+cats[c][0]+'</h1><p class="script">'+title+' · '+variation(rt,Number(r))+'</p><p class="muted">'+info+'</p><div class="card"><ol>'+rt.list.map(x=>'<li>'+x.n+' <b>'+amount(x)+'</b></li>').join('')+'</ol></div><button id="go">Start workout</button>';
 document.getElementById('go').onclick=()=>start(rt);
 }else{
-app.innerHTML='<a class="back" href="#">&larr; Back</a><h1>'+title+' workouts</h1>'+cats.map((cat,i)=>'<h2>'+cat[0]+'</h2>'+cat[1].map((q,k)=>'<div class="row"><a class="btn alt" href="#'+place+'/'+i+'/'+k+'">Workout variation '+(k+1)+'</a></div>').join('')).join('');
+app.innerHTML='<a class="back" href="#">&larr; Back</a><h1>'+title+' workouts</h1>'+cats.map((cat,i)=>'<h2>'+cat[0]+'</h2>'+cat[1].map((q,k)=>'<div class="row"><a class="btn alt" href="#'+place+'/'+i+'/'+k+'">'+variation(q,k)+'</a></div>').join('')).join('');
 }
 scrollTo(0,0);
 }

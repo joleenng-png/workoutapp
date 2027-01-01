@@ -367,7 +367,9 @@ function readLog(){try{const v=JSON.parse(localStorage.getItem(KEY));return Arra
 function writeLog(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true;}catch(err){alert('Could not save. Your browser may be blocking storage, for example in private mode.');return false;}}
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 const variation=(rt,k)=>rt.label||'Workout variation '+(k+1);
-const routines=()=>Object.entries(data).flatMap(([p,cats])=>cats.flatMap((c,i)=>c[1].map((rt,k)=>({key:p+'/'+i+'/'+k,rt,title:(p==='home'?'Home':'Gym')+' · '+c[0]+' · '+(rt.label||'Variation '+(k+1))}))));
+const ORDER=['Arms','Abs','Legs','Glutes','Full body','Back'];
+const ordered=cats=>cats.map((c,i)=>[c,i]).sort((a,b)=>ORDER.indexOf(a[0][0])-ORDER.indexOf(b[0][0]));
+const routines=()=>Object.entries(data).flatMap(([p,cats])=>ordered(cats).flatMap(([c,i])=>c[1].map((rt,k)=>({key:p+'/'+i+'/'+k,rt,title:(p==='home'?'Home':'Gym')+' · '+c[0]+' · '+(rt.label||'Variation '+(k+1))}))));
 /* form for a new entry, or for editing the entry with the same id */
 function logForm(entry,heading){
 const list=routines();
@@ -450,7 +452,7 @@ const info=[rt.rounds&&rt.rounds+' rounds',rt.rest&&rt.rest+' sec rest',rt.note]
 app.innerHTML='<a class="back" href="#'+place+'">&larr; Back</a><h1>'+cats[c][0]+'</h1><p class="script">'+title+' · '+variation(rt,Number(r))+'</p><p class="muted">'+info+'</p><div class="card"><ol>'+rt.list.map(x=>'<li>'+x.n+' <b>'+amount(x)+'</b></li>').join('')+'</ol></div><button id="go">Start workout</button>';
 document.getElementById('go').onclick=()=>start(rt);
 }else{
-app.innerHTML='<a class="back" href="#">&larr; Back</a><h1>'+title+' workouts</h1>'+cats.map((cat,i)=>'<h2>'+cat[0]+'</h2>'+cat[1].map((q,k)=>'<div class="row"><a class="btn alt" href="#'+place+'/'+i+'/'+k+'">'+variation(q,k)+'</a></div>').join('')).join('');
+app.innerHTML='<a class="back" href="#">&larr; Back</a><h1>'+title+' workouts</h1>'+ordered(cats).map(([cat,i])=>'<h2>'+cat[0]+'</h2>'+cat[1].map((q,k)=>'<div class="row"><a class="btn alt" href="#'+place+'/'+i+'/'+k+'">'+variation(q,k)+'</a></div>').join('')).join('');
 }
 scrollTo(0,0);
 }

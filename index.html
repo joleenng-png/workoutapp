@@ -135,14 +135,14 @@ sumoPulse:{a:F({h:[100,58],s:[100,74],p:[100,112],k:[140,112],k2:[60,112]}),b:F(
 sumoCircles:{a:F({h:[100,58],s:[100,74],p:[100,112],k:[140,112],k2:[60,112],e:[132,74],w:[164,74],e2:[68,74],w2:[36,74]}),circle:['w','w2'],r:9,cue:'Hold the sumo squat and circle straight arms.'},
 sumoHeel:{a:F({h:[100,58],s:[100,74],p:[100,112],k:[140,112],k2:[60,112]}),b:F({h:[100,50],s:[100,66],p:[100,104],k:[142,104],f:[136,134],k2:[58,104],f2:[64,134]}),cue:'Hold the squat and lift your heels.'},
 sideLunge:{a:F({k:[112,117],f:[120,145],k2:[88,117],f2:[80,145]}),b:F({h:[125,52],s:[122,68],p:[115,108],k:[148,114],f:[148,145],k2:[82,126],f2:[52,145],e:[138,86],w:[124,82],e2:[108,88],w2:[120,82]}),cue:'Sit into one hip, other leg straight.'},
-march:{a:stand,b:P(stand,{k:[128,88],f:[122,116],e:[92,70],w:[100,90],e2:[115,68],w2:[132,58]}),cue:'Lift your knee to hip height, stand tall.'},
+march:{a:F({k:[106,117],f:[108,145],k2:[94,117],f2:[92,145],e2:[70,30],w2:[58,0],e:[136,56],w:[172,48]}),b:F({k:[126,90],f:[120,120],k2:[94,117],f2:[92,145],e2:[70,30],w2:[58,0],e:[136,56],w:[172,48]}),bell:1,cue:'Kettlebell locked out overhead, other arm out, lift your knee to hip height.'},
 kneeTwist:{a:P(stand,{h:[100,50],s:[100,66],p:[100,108],k:[130,113],f:[130,145],k2:[90,138],f2:[55,143],e:[118,80],w:[130,70]}),b:P(stand,{k:[128,88],f:[122,116],e:[94,68],w:[82,78]}),cue:'From the lunge, drive the knee up and twist.'},
 curtsy:{a:F({k:[108,117],f:[110,145],k2:[92,117],f2:[90,145]}),b:F({h:[102,55],s:[102,71],p:[102,110],k:[126,117],f:[120,145],k2:[112,134],f2:[142,145]}),cue:'Step one leg behind and across, hips facing forward.'},
 walk:{a:P(stand,{k:[118,114],f:[132,143],k2:[88,118],f2:[70,140],e:[88,68],w:[84,88],e2:[114,68],w2:[126,84]}),b:P(stand,{k2:[118,114],f2:[132,143],k:[88,118],f:[70,140],e2:[88,68],w2:[84,88],e:[114,68],w:[126,84]}),x:[[40,148,165,134],[162,134,150,70]],cue:'Walk tall and try not to hang on the rails.'},
 run:{a:P(stand,{h:[108,34],s:[105,50],k:[130,100],f:[120,128],k2:[85,118],f2:[55,122],e:[88,66],w:[104,78],e2:[120,66],w2:[136,52]}),b:P(stand,{h:[108,34],s:[105,50],k2:[130,100],f2:[120,128],k:[85,118],f:[55,122],e2:[88,66],w2:[104,78],e:[120,66],w:[136,52]}),cue:'Steady pace you can keep up.'},
 stretch:{a:P(stand,{e:[104,24],w:[110,2]}),b:P(stand,{h:[136,96],s:[124,90],p:[92,94],k:[100,119],e:[130,114],w:[118,134]}),cue:'Move slowly and breathe. No bouncing.'},
 weightCircle:{a:F({e:[116,62],w:[100,66],e2:[84,62],w2:[100,66]}),circle:['w','w2'],r:22,weight:11,cue:'Circle the plate around, ribs and hips still.'},
-kneeTap:{a:P(lie,{k:[105,100],f:[135,100],e:[54,115],w:[60,95]}),b:P(lie,{h:[52,108],s:[64,118],k:[100,96],f:[130,98],e:[80,105],w:[100,94]}),cue:'Curl up and tap your knees.'},
+kneeTap:{a:{h:[42,72],s:[62,82],p:[112,84],k:[112,125],f:[142,141],e:[61,112],w:[60,143],k2:[127,123],f2:[157,139],e2:[76,111],w2:[77,141]},b:{h:[42,76],s:[62,86],p:[112,96],k:[110,144],f:[142,141],e:[61,114],w:[60,143],k2:[125,142],f2:[157,139],e2:[76,113],w2:[77,141]},cue:'On hands and toes, tap your knees to the floor and lift them again.'},
 tuck:{a:pushTop,b:P(pushTop,{h:[55,70],s:[68,82],p:[108,88],k:[90,125],f:[120,136],e:[68,112],w:[66,143]}),cue:'Pull both knees to your chest, then extend.'},
 facePull:{a:P(stand,{e:[125,52],w:[150,48]}),b:P(stand,{e:[78,44],w:[104,32]}),x:[[165,0,165,145],[165,30,150,48]],cue:'Pull to your forehead, elbows high.'},
 oneRow:{a:P(sit,{f:[145,135],e:[108,70],w:[135,75],e2:[90,84],w2:[108,100]}),b:P(sit,{f:[145,135],e:[60,80],w:[86,84],e2:[90,84],w2:[108,100]}),x:[[65,107,105,107],[76,107,76,145],[155,60,155,145]],cue:'One arm at a time, no twisting.'},
@@ -280,6 +280,7 @@ g+=path('M'+add(h,f-2,6.5)+'Q'+add(h,f,5.5)+' '+add(h,f+2,6.5)+'L'+add(h,f,8.5)+
 const bw=add(h,11,-16);
 g+='<g transform="rotate(14 '+bw+')" fill="#f6c3cf" stroke="#d98fa0" stroke-width=".7" stroke-linejoin="round"><path d="M'+bw+'L'+add(bw,-9,-5)+'L'+add(bw,-9,5)+'ZM'+bw+'L'+add(bw,9,-5)+'L'+add(bw,9,5)+'Z"/><circle cx="'+bw[0]+'" cy="'+bw[1]+'" r="2.3"/></g>';
 g+=layer([limbOf(nearArm,ARM)],FUR)+paw(nearArm[2],6,5.5,PAW);
+if(m.bell){const p=farArm[2],c=add(p,-3,9);g+=dot(c,7.5,'#4a4347')+'<path d="M'+add(c,-5,-5)+'Q'+add(p,-5,-6)+' '+add(p,1,-3)+'Q'+add(p,7,0)+' '+add(c,5,-5)+'" stroke="#4a4347" stroke-width="2.5"'+NS+'/>';}
 const W=nearArm[2],wt=w||m.weight;
 if(wt)g+=dot(W,wt*.9,'#5b5257')+dot(W,wt*.35,'#cfc8ca');
 if(m.plate)g+=line([add(nearLeg[2],-10,-14),add(nearLeg[2],10,14)],'#5b5257',6);
@@ -328,8 +329,8 @@ pliePulse:["Lie on your side and cross the top foot in front.", "Lift the straig
 legCircle:["Lie on your side and raise the straight top leg.", "Draw small circles from the hip without rocking.", "Finish the set, then change sides."],
 run:["Warm up with a few minutes of brisk walking.", "Run at a pace where you can still say short sentences.", "Slow to a walk to cool down."],
 weightCircle:["Hold the plate at chest height, feet wide.", "Move it in a smooth circle around your head and torso.", "Keep your ribs and hips still, then reverse."],
-march:["Stand tall with your stomach tight.", "Lift one knee to hip height.", "Lower with control and switch legs."],
-kneeTap:["Lie back with knees bent at 90 degrees above hips.", "Curl your shoulders up and reach for your knees.", "Lower slowly."],
+march:["Stand on one leg and press a kettlebell overhead with the opposite arm, reaching your other arm out to the side.", "Lift your free knee to hip height, keeping your ribs down and standing tall.", "Lower with control. After your reps, swap the kettlebell and the leg."],
+kneeTap:["Start on your hands and toes, hands under shoulders and knees bent just off the floor.", "Lower both knees to tap the floor lightly, keeping your back flat.", "Lift them again to hover, without letting your hips rock or rise."],
 tuck:["Start in a high plank, hands under shoulders.", "Draw both knees toward your chest.", "Extend back to plank without dropping your hips."],
 thrust:["Rest your upper back on a bench, feet flat, weight on your hips.", "Drive your hips up until your thighs are level.", "Lower slowly, chin tucked."],
 cableKick:["Attach the ankle strap and hold the frame, leaning slightly forward.", "Sweep your leg back and slightly out, squeezing the glute.", "Return slowly without arching your back."],

@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Workout App</title>
+<title>Workout Studio</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Workout">
+<meta name="theme-color" content="#f5e6e4">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -14,9 +20,8 @@ h1{font-weight:600;font-size:2.3rem;line-height:1.15;color:#7a3247;margin:12px 0
 h2{font-weight:600;font-size:1.7rem;letter-spacing:.14em;text-transform:uppercase;color:#7a3247;margin:32px 0 8px;padding-bottom:6px;border-bottom:1px solid #cfae72}
 .script{font-style:italic;font-weight:500;font-size:1.35rem;color:#9a6a3c;margin:0}
 .big{font-weight:600;font-size:2.2rem;color:#7a3247;margin:4px 0;font-variant-numeric:lining-nums tabular-nums}
-a.btn,button{display:block;width:100%;border:1px solid #7a3247;border-radius:4px;padding:14px;font:400 .9rem Jost,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;text-align:center;text-decoration:none;background:#7a3247;color:#fffaf6;cursor:pointer}
+a.btn,button{display:block;width:100%;border:1px solid #cfae72;border-radius:4px;padding:14px;font:400 .9rem Jost,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;text-align:center;text-decoration:none;background:#fffaf6;color:#7a3247;cursor:pointer;transition:background .2s,color .2s}
 button:disabled{opacity:.45}
-.alt{background:#fffaf6!important;color:#7a3247!important;border-color:#cfae72!important}
 .row{display:flex;gap:12px;margin:12px 0}
 .row>*{flex:1}
 .start{min-height:82vh;display:flex;flex-direction:column;justify-content:center}
@@ -54,6 +59,9 @@ button.picked{box-shadow:0 0 0 3px #cfae72}
 .key{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #d9b9bd}
 .key.logged{border-color:#7a3247}
 .key.missed{background:#fffaf6}
+/* all buttons share one colour; deep rose only while hovered, or pressed on a phone */
+@media (hover:hover){a.btn:hover,button:not(.day):not(:disabled):hover{background:#7a3247;color:#fffaf6;border-color:#7a3247}}
+a.btn:active,button:not(.day):not(:disabled):active{background:#7a3247;color:#fffaf6;border-color:#7a3247}
 </style>
 </head>
 <body>

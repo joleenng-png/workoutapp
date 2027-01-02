@@ -463,7 +463,7 @@ if(place==='log'){if(c==='new')logForm({date:today()},'Log a workout');else logP
 const cats=Object.hasOwn(data,place)?data[place]:null;
 const title=place==='home'?'Home':'Gym';
 const rt=cats&&cats[c]&&cats[c][1][r];
-if(!cats){app.innerHTML='<div class="start">'+portrait()+'<p class="script">your studio</p><h1>Where are we training?</h1><div class="row"><a class="btn red" href="#home">Home</a><a class="btn red" href="#gym">Gym</a></div><div class="row"><a class="btn white" href="#log">My workout log</a></div></div>';}
+if(!cats){app.innerHTML='<div class="start">'+portrait()+'<p class="script">your studio</p><h1>Where are we training?</h1><div class="row"><a class="btn red" href="#home">Home</a><a class="btn red" href="#gym">Gym</a></div><div class="row"><a class="btn white" href="#log">My workout log</a></div><div class="row"><button id="refresh">&#8635; Refresh</button></div></div>';document.getElementById('refresh').onclick=()=>location.reload();}
 else if(rt){
 const info=[rt.rounds&&rt.rounds+' rounds',rt.rest&&rt.rest+' sec rest',rt.note].filter(Boolean).join(' · ');
 app.innerHTML='<a class="back" href="#'+place+'">&larr; Back</a><h1>'+cats[c][0]+'</h1><p class="script">'+title+' · '+variation(rt,Number(r))+'</p><p class="muted">'+info+'</p><div class="card"><ol>'+rt.list.map(x=>'<li>'+x.n+' <b>'+amount(x)+'</b></li>').join('')+'</ol></div><button id="go">Start workout</button>';

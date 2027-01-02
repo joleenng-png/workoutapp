@@ -73,6 +73,9 @@ a.btn:active,button:not(.day):not(:disabled):active{background:var(--rose);color
 /* small quiet icon in the top corner of the first page */
 main button#refresh{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;font-size:1.5rem;line-height:1;letter-spacing:0;color:var(--rose);opacity:.6}
 main button#refresh:hover,main button#refresh:active{background:transparent;box-shadow:none;color:var(--ink);opacity:1}
+/* small restart icon just left of the timer */
+.timer{display:grid;grid-template-columns:36px auto 36px;justify-content:center;align-items:center;gap:6px}
+main .timer button{width:36px;height:36px;padding:0;border-radius:50%;font-size:1.25rem;line-height:1;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -148,6 +151,21 @@ kneeTwist:{a:P(stand,{h:[100,50],s:[100,66],p:[100,108],k:[130,113],f:[130,145],
 curtsy:{a:F({k:[108,117],f:[110,145],k2:[92,117],f2:[90,145]}),b:F({h:[102,55],s:[102,71],p:[102,110],k:[126,117],f:[120,145],k2:[112,134],f2:[142,145]}),cue:'Step one leg behind and across, hips facing forward.'},
 walk:{a:P(stand,{k:[118,114],f:[132,143],k2:[88,118],f2:[70,140],e:[88,68],w:[84,88],e2:[114,68],w2:[126,84]}),b:P(stand,{k2:[118,114],f2:[132,143],k:[88,118],f:[70,140],e2:[88,68],w2:[84,88],e:[114,68],w:[126,84]}),x:[[40,148,165,134],[162,134,150,70]],cue:'Walk tall and try not to hang on the rails.'},
 run:{a:P(stand,{h:[108,34],s:[105,50],k:[130,100],f:[120,128],k2:[85,118],f2:[55,122],e:[88,66],w:[104,78],e2:[120,66],w2:[136,52]}),b:P(stand,{h:[108,34],s:[105,50],k2:[130,100],f2:[120,128],k:[85,118],f:[55,122],e2:[88,66],w2:[104,78],e:[120,66],w:[136,52]}),cue:'Steady pace you can keep up.'},
+stHam:{a:{"h":[50,134],"s":[70,136],"p":[112,138],"k":[110,108],"f":[108,80],"e":[86,112],"w":[104,92],"k2":[142,141],"f2":[170,143],"e2":[92,112],"w2":[110,92]},hold:1,cue:"Leg up, shoulders relaxed."},
+stLunge:{a:{"h":[99,54],"s":[100,70],"p":[100,112],"k":[72,114],"f":[72,145],"e":[94,46],"w":[97,22],"k2":[122,142],"f2":[152,143],"e2":[106,46],"w2":[103,22]},hold:1,cue:"Sink the hips, reach tall."},
+stHalf:{a:{"h":[68,86],"s":[84,97],"p":[114,112],"k":[86,122],"f":[58,142],"e":[76,120],"w":[72,145],"k2":[120,142],"f2":[150,143],"e2":[88,120],"w2":[86,145]},hold:1,cue:"Hips back, front leg long."},
+stSide:{a:{"h":[80,62],"s":[93,73],"p":[102,112],"k":[72,114],"f":[72,145],"e":[92,44],"w":[68,42],"k2":[122,142],"f2":[152,143],"e2":[80,98],"w2":[74,116]},hold:1,cue:"Arch gently over to the side."},
+stDeep:{a:{"h":[72,88],"s":[86,99],"p":[112,118],"k":[78,114],"f":[74,145],"e":[82,122],"w":[74,145],"k2":[136,141],"f2":[166,143],"e2":[94,122],"w2":[88,145]},hold:1,cue:"Hips low, chest forward."},
+stLizard:{a:{"h":[56,116],"s":[74,124],"p":[114,128],"k":[84,126],"f":[92,145],"e":[72,145],"w":[50,145],"k2":[142,142],"f2":[172,143],"e2":[80,145],"w2":[58,145]},hold:1,cue:"Forearms down, hips heavy."},
+stSplitFold:{a:{"h":[64,104],"s":[82,112],"p":[114,130],"k":[84,137],"f":[54,142],"e":[72,132],"w":[58,145],"k2":[140,142],"f2":[170,143]},hold:1,cue:"Slide only as far as is comfortable."},
+stQuad:{a:{"h":[99,70],"s":[102,86],"p":[104,128],"k":[74,140],"f":[98,145],"e":[118,104],"w":[130,112],"k2":[134,142],"f2":[132,110],"e2":[112,106],"w2":[128,114]},hold:1,cue:"Chest up, foot in."},
+stPyramid:{a:{"h":[68,122],"s":[80,108],"p":[108,86],"k":[94,116],"f":[80,145],"e":[76,126],"w":[76,145],"k2":[122,116],"f2":[138,145],"e2":[88,126],"w2":[90,145]},hold:1,cue:"Fold over the front leg."},
+stWide:{a:{"h":[100,132],"s":[100,120],"p":[100,94],"k":[122,118],"f":[144,145],"e":[118,130],"w":[114,145],"k2":[78,118],"f2":[56,145],"e2":[82,130],"w2":[86,145]},front:1,hold:1,cue:"Feet wide, head heavy."},
+stFold:{a:{"h":[82,134],"s":[88,118],"p":[108,86],"k":[108,115],"f":[106,145],"e":[84,132],"w":[84,145]},hold:1,cue:"Hang and breathe."},
+stDeepFold:{a:{"h":[92,138],"s":[99,124],"p":[106,86],"k":[108,115],"f":[106,145],"e":[120,130],"w":[110,142]},hold:1,cue:"Chest to legs, no bouncing."},
+stSeated:{a:{"h":[80,106],"s":[96,116],"p":[126,138],"k":[96,140],"f":[66,143],"e":[84,130],"w":[68,138]},hold:1,cue:"Long back, reach for your toes."},
+stChild:{a:{"h":[70,138],"s":[88,136],"p":[126,132],"k":[100,143],"f":[130,145],"e":[66,144],"w":[44,145]},hold:1,cue:"Rest and breathe."},
+stSplit:{a:{"h":[98,78],"s":[102,94],"p":[102,136],"k":[72,140],"f":[42,143],"e":[112,70],"w":[130,52],"k2":[132,140],"f2":[162,143],"e2":[90,114],"w2":[82,134]},hold:1,cue:"Lift through your chest."},
 stretch:{a:P(stand,{e:[104,24],w:[110,2]}),b:P(stand,{h:[136,96],s:[124,90],p:[92,94],k:[100,119],e:[130,114],w:[118,134]}),cue:'Move slowly and breathe. No bouncing.'},
 weightCircle:{a:F({e:[116,62],w:[100,66],e2:[84,62],w2:[100,66]}),circle:['w','w2'],r:22,weight:11,cue:'Circle the plate around, ribs and hips still.'},
 kneeTap:{a:{h:[42,72],s:[62,82],p:[112,84],k:[112,125],f:[142,141],e:[61,112],w:[60,143],k2:[127,123],f2:[157,139],e2:[76,111],w2:[77,141]},b:{h:[42,76],s:[62,86],p:[112,96],k:[110,144],f:[142,141],e:[61,114],w:[60,143],k2:[125,142],f2:[157,139],e2:[76,113],w2:[77,141]},cue:'On hands and toes, tap your knees to the floor and lift them again.'},
@@ -179,6 +197,8 @@ const T=(n,sec,m,o)=>e(n,sec+' sec',m,Object.assign({t:sec},o||{}));
 /* a routine: name, exercises, options. rounds = repeat the whole list */
 const R=(name,list,o)=>Object.assign({name,list},o||{});
 const both=(names,o)=>names.map(n=>e(n[0],o.r,n[1],{sets:o.sets}));
+const splits=[T("Lying hamstring stretch",30,"stHam"),T("Low lunge reach",30,"stLunge"),T("Half split",30,"stHalf"),T("Low lunge side bend",30,"stSide"),T("Deep lunge",30,"stDeep"),T("Low lizard",30,"stLizard"),T("Front split fold",30,"stSplitFold"),T("Kneeling quad pull",30,"stQuad"),T("Pyramid fold",30,"stPyramid"),T("Wide leg fold",30,"stWide"),T("Standing forward fold",30,"stFold"),T("Deep forward fold",30,"stDeepFold"),T("Seated forward fold",30,"stSeated"),T("Child's pose",30,"stChild"),T("Front split reach",30,"stSplit")];
+const stretches=['Stretches',[R('Splits',splits,{rounds:3,label:'Splits stretch',mins:30})]];
 const data={
 home:[
 ['Legs',[R('Leg day',[T('Side lunges',60,'sideLunge'),T('Sumo squat and arm circles',60,'sumoCircles'),T('Sumo squat and heel raise',60,'sumoHeel'),T('Lunges',60,'lunge'),T('Pilates frog presses',60,'frogPress'),T('Lying open and shut legs',60,'openShut')],{rounds:2,label:'Mat legs'})]],
@@ -186,7 +206,7 @@ home:[
 ['Arms',[R('Arm day',arms,{label:'Dumbbell arms'})]],
 ['Abs',[R('Ab day',both([['Dead bugs','deadBug'],['Glute bridge','bridge'],['Glute bridge march','bridgeMarch'],['Alternate elbow to knee','bicycle'],['Plank','plank'],['Knee tuck to leg raise','tuckRaise'],['Reverse plank','reversePlank'],['Reverse plank to L sit','lsit']],{r:'30 reps',sets:3}),{label:'Mat abs',mins:45})]],
 ['Full body',[R('Full body',[e('Weighted left arm raise to squat','12 reps','sideRaise',{w:6}),e('Weighted right arm raise to squat','12 reps','sideRaise',{w:6}),e('Dumbbell Romanian deadlift','12 reps','hinge',{w:7}),e('Weighted curtsy lunges','15 reps','curtsy',{w:6}),e('Weighted standing alternating crunch','30 reps','standCrunch',{w:6}),e('Push ups','10 reps','pushup'),e('Hip dips','30 reps','hipDip')],{rounds:3,note:'2–5 kg dumbbells',label:'Dumbbell full body routine',mins:40})]]
-],
+,stretches],
 gym:[
 ['Arms',[R('Arm day',arms,{label:'Standard arm routine'})]],
 ['Legs',[
@@ -195,7 +215,7 @@ R('Legs 2',[e('Incline walk','30 min','walk',{t:1800}),e('Calf raises on side of
 ['Abs',[R('Ab day',[e('Run','1.6 km','run'),e('Weighted circles (weight plate)','20 each side','weightCircle'),e('Single leg march','30 each leg','march'),e('Knee taps','30 times','kneeTap'),T('Weighted dead bugs',60,'deadBug',{sets:3,w:6}),T('Bicycles',60,'bicycle',{sets:3}),e('Plank to knee tucks','12 reps','tuck',{sets:3}),e('Stretch','Take your time','stretch')],{label:'Abs and cardio'})]],
 ['Glutes',[R('Glute day',[e('Dumbbell Romanian deadlifts','10 reps · 10 kg each side','hinge',{sets:4,w:7}),e('Reverse lunge','10 reps · 5 kg each side','lunge',{sets:4,w:6}),e('Hip thrust','10 reps · 10–20 kg','thrust',{sets:4,w:10}),e('45 degree cable kickback','10 reps · 9 kg','cableKick',{sets:4}),e('Step ups','10 reps · 5–10 kg dumbbell','stepUp',{sets:4,w:6})],{label:'Full glute routine',mins:40})]],
 ['Back',[R('Back day',both([['Rope face pulls','facePull'],['Seated cable rows','row'],['Single arm cable row','oneRow'],['Straight arm pull downs','straightPull'],['Wide grip lat pulldowns','pulldown']],{r:'8–12 reps',sets:3}),{label:'Full back routine',mins:40})]]
-]};
+,stretches]};
 function steps(rt){
 const out=[];
 if(rt.rounds){for(let i=1;i<=rt.rounds;i++)rt.list.forEach((x,k)=>{out.push({x,label:'Round '+i+' of '+rt.rounds});if(rt.rest&&!(i===rt.rounds&&k===rt.list.length-1))out.push({rest:rt.rest,label:'Round '+i+' of '+rt.rounds});});}
@@ -344,6 +364,21 @@ sqLunge:["Perform one squat, hips back and chest up.", "Stand, then step one leg
 squat:["Stand with feet shoulder width apart, toes slightly out.", "Sit your hips back and down, chest up, knees over toes.", "Press through your whole foot to stand."],
 walk:["Set an incline you can manage without holding on.", "Walk tall, stepping heel to toe.", "Lower the incline if you find yourself leaning back."],
 calf:["Stand with the balls of your feet on the edge and hold something for balance.", "Rise as high as you can and pause.", "Lower your heels slowly."],
+stHam:["Lie on your back with one leg flat on the floor.", "Lift the other leg straight up and hold behind the calf or ankle.", "Draw the leg gently towards you. Switch sides halfway through."],
+stLunge:["Step one foot forward and rest your back knee on the floor.", "Reach both arms up and sink your hips forward and down.", "Keep your ribs down and breathe. Switch sides halfway through."],
+stHalf:["From the lunge, shift your hips back over your back knee.", "Straighten your front leg with your hands on the floor.", "Fold forward with a long back. Switch sides halfway through."],
+stSide:["Come into a low lunge with your back knee down.", "Reach one arm up and over towards your front leg side.", "Keep your hips pressing forward. Switch sides halfway through."],
+stDeep:["Step into a long lunge with your back knee down.", "Place both hands inside your front foot.", "Let your hips sink low. Switch sides halfway through."],
+stLizard:["From the deep lunge, lower your forearms to the floor.", "Keep your front foot flat and your back leg long.", "Relax your hips downwards. Switch sides halfway through."],
+stSplitFold:["Slide your front heel forward as far as feels comfortable.", "Keep your hips square and your hands beside your leg.", "Fold gently over the front leg. Switch sides halfway through."],
+stQuad:["Sit low with one leg folded in front and the other behind.", "Bend your back knee and catch that foot with your hands.", "Lift your chest and draw the foot closer. Switch sides halfway through."],
+stPyramid:["Stand with one foot well in front of the other, both legs straight.", "Fold over your front leg and rest your hands on the floor.", "Keep your hips level. Switch sides halfway through."],
+stWide:["Stand with your feet very wide and toes facing forward.", "Hinge from your hips and place your hands on the floor.", "Let your head hang and breathe."],
+stFold:["Stand with your feet together.", "Fold from your hips and touch the floor.", "Soften your knees if you need to."],
+stDeepFold:["From the forward fold, hold the backs of your ankles.", "Gently draw your chest towards your legs.", "Relax your neck. Come up slowly."],
+stSeated:["Sit with both legs straight in front of you.", "Reach for your feet with a long back.", "Fold a little further each time you breathe out."],
+stChild:["Kneel and sit your hips back towards your heels.", "Stretch your arms forward and rest your forehead down.", "Breathe slowly into your back."],
+stSplit:["Slide into your front split only as far as is comfortable.", "Support yourself with one hand and reach the other up.", "Use cushions under your hips if needed. Switch sides halfway through."],
 stretch:["Reach up tall and take a deep breath.", "Fold forward gently with soft knees.", "Hold each stretch for 20 to 30 seconds without bouncing."],
 sumo:["Step your feet wide and turn your toes out.", "Lower straight down, knees tracking over toes.", "Squeeze your glutes to stand."],
 kneeTwist:["Start in a low lunge with hands in front of your chest.", "Drive the back knee up to hip height as you stand.", "Twist toward the raised knee, then step back."],
@@ -390,7 +425,7 @@ function readLog(){try{const v=JSON.parse(localStorage.getItem(KEY));return Arra
 function writeLog(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true;}catch(err){alert('Could not save. Your browser may be blocking storage, for example in private mode.');return false;}}
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 const variation=(rt,k)=>rt.label||'Workout variation '+(k+1);
-const ORDER=['Arms','Abs','Legs','Glutes','Full body','Back'];
+const ORDER=['Arms','Abs','Legs','Glutes','Full body','Back','Stretches'];
 const ordered=cats=>cats.map((c,i)=>[c,i]).sort((a,b)=>ORDER.indexOf(a[0][0])-ORDER.indexOf(b[0][0]));
 const routines=()=>Object.entries(data).flatMap(([p,cats])=>ordered(cats).flatMap(([c,i])=>c[1].map((rt,k)=>({key:p+'/'+i+'/'+k,rt,title:(p==='home'?'Home':'Gym')+' · '+c[0]+' · '+(rt.label||'Variation '+(k+1))}))));
 /* form for a new entry, or for editing the entry with the same id */
@@ -503,10 +538,10 @@ S.ms=0;S.anim=0;S.secs=cur.rest||x.t||0;S.last=Date.now();
 const nextX=(S.list.slice(S.i+1).find(q=>q.x)||{}).x;
 /* weight box: for this exercise, or during a rest for the one just finished */
 const at=cur.rest?S.i-1:S.i,wx=S.list[at].x;
-const field=['walk','run','stretch'].includes(wx.m)?'':'<label>Weight used'+(cur.rest?' for '+wx.n:'')+' <small>(optional)</small><input id="wt" maxlength="20" autocomplete="off" enterkeyhint="done"></label>';
+const field=['walk','run','stretch'].includes(wx.m)||M[wx.m].hold?'':'<label>Weight used'+(cur.rest?' for '+wx.n:'')+' <small>(optional)</small><input id="wt" maxlength="20" autocomplete="off" enterkeyhint="done"></label>';
 const buttons=field+'<div class="row"><button class="alt" id="before"'+(S.i?'':' disabled')+'>&larr; Before</button><button id="done">'+(S.i===S.list.length-1?'Finish':'Next &rarr;')+'</button></div><div class="row"><button class="alt" id="end">End workout</button></div>';
 const head='<p class="muted">'+cur.label+' · step '+(S.i+1)+' of '+S.list.length+'</p>';
-const time=S.secs?'<p class="big" id="time"></p>':'';
+const time=S.secs?'<div class="timer"><button id="restart" aria-label="Restart timer" title="Restart timer">&#8634;</button><p class="big" id="time"></p></div>':'';
 if(cur.rest){app.innerHTML=head+'<h1>Rest</h1>'+time+'<p class="script">next up: '+nextX.n+'</p>'+buttons;}
 else{
 app.innerHTML=head+'<div class="stage"><svg id="fig" viewBox="'+box(x.m)+'" role="img" aria-label="Animation of '+x.n+'"></svg></div><h1>'+x.n+'</h1><p class="script">'+x.r+'</p>'+time+'<p class="muted">'+M[x.m].cue+'</p><a class="demo" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(x.n+' exercise proper form')+'">Watch a real demonstration</a>'+buttons+guide(x);
@@ -525,6 +560,8 @@ wt.onkeydown=ev=>{if(ev.key==='Enter')wt.blur();};
 }
 document.getElementById('before').onclick=()=>{if(S.i){S.i--;step();}};
 document.getElementById('done').onclick=next;
+const again=document.getElementById('restart');
+if(again)again.onclick=()=>{S.ms=0;S.last=Date.now();again.blur();tick();};
 document.getElementById('end').onclick=()=>{if(!confirm('End this workout?'))return;const run=S;if(!run.i&&!Object.values(run.w).some(Boolean)){show();return;}stop();offerSave(run,'Save what you did?');};
 tick();scrollTo(0,0);
 }

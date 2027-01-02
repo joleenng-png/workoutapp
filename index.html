@@ -79,6 +79,14 @@ main .timer button{width:36px;height:36px;padding:0;border-radius:50%;font-size:
 /* slim rows in the log */
 a.entry{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;padding:10px 18px;color:var(--ink);text-decoration:none;line-height:1.35}
 .foot{margin-top:28px}
+/* pop-up */
+.pop{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(110,51,70,.35)}
+.pop .card{width:100%;max-width:340px;margin:0;padding:22px 18px 10px;background:var(--card)}
+.pop .script{margin-bottom:16px}
+/* date shown as 02-Jan-2027, with the phone's own picker underneath */
+.datebox{display:block;position:relative;margin-top:4px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:500}
+.datebox input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
+.datebox:focus-within{outline:2px solid var(--rose)}
 </style>
 </head>
 <body>
@@ -448,7 +456,7 @@ let fb=null,user=null,cloud=[],unsub=null,syncError='';
 function localLog(){try{const v=JSON.parse(localStorage.getItem(KEY));return Array.isArray(v)?v:[];}catch(err){return [];}}
 function readLog(){return user?cloud.slice():localLog();}
 const entryRef=id=>fb.doc(fb.db,'users',user.uid,'log',id);
-const syncFailed=err=>{syncError=err.code||'unknown';alert('Your workout could not be saved online ('+syncError+').');};
+const syncFailed=err=>{syncError=err.code||'unknown';tell('Your workout could not be saved online ('+syncError+').');};
 function writeLog(v){
 if(user){
 const old=new Map(cloud.map(e=>[e.id,e])),batch=fb.writeBatch(fb.db);
@@ -456,12 +464,12 @@ v.forEach(e=>{if(JSON.stringify(old.get(e.id))!==JSON.stringify(e))batch.set(ent
 old.forEach((e,id)=>batch.delete(entryRef(id)));
 cloud=v;batch.commit().catch(syncFailed);return true;
 }
-try{localStorage.setItem(KEY,JSON.stringify(v));return true;}catch(err){alert('Could not save. Your browser may be blocking storage, for example in private mode.');return false;}
+try{localStorage.setItem(KEY,JSON.stringify(v));return true;}catch(err){tell('Could not save. Your browser may be blocking storage, for example in private mode.');return false;}
 }
 /* move workouts saved on this phone into the signed-in account; kept on the phone until the server has them */
-function uploadLocal(){
+async function uploadLocal(){
 const local=localLog();
-if(!user||!local.length||!confirm('Add the '+local.length+' workout(s) saved on this phone to this account?'))return;
+if(!user||!local.length||!await ask('Add the '+local.length+' workout(s) saved on this phone to this account?','Add','Not now')||!user)return;
 const batch=fb.writeBatch(fb.db);
 local.slice(0,500).forEach(e=>batch.set(entryRef(e.id),e));
 batch.commit().then(()=>{localStorage.setItem(KEY,JSON.stringify(local.slice(500)));redraw();}).catch(syncFailed);
@@ -512,9 +520,26 @@ const routines=()=>Object.entries(data).flatMap(([p,cats])=>ordered(cats).flatMa
 /* only these get a weight box: drawn with a weight, a kg amount, or a cable or plate move */
 const WEIGHTED=['Goblet squat pulse','Weighted circles (weight plate)','Single leg march','Rope face pulls','Seated cable rows','Single arm cable row','Straight arm pull downs','Wide grip lat pulldowns'];
 const usesWeight=x=>!!x.w||/kg/.test(x.r)||WEIGHTED.includes(x.n);
+/* pop-ups in the app's own style; ask() resolves true for the first button */
+function ask(message,yes='OK',no='Cancel'){
+return new Promise(done=>{
+closeAsk();
+const box=document.createElement('div');box.className='pop';
+box.innerHTML='<div class="card" role="alertdialog" aria-modal="true" aria-label="'+esc(message)+'"><p class="script">'+esc(message)+'</p><div class="row">'+(no?'<button class="alt" data-a="0">'+no+'</button>':'')+'<button data-a="1">'+yes+'</button></div></div>';
+const close=v=>{box.remove();done(v);};
+box.close=()=>close(false);
+box.onclick=ev=>{const a=ev.target.dataset.a;if(a!==undefined)close(a==='1');};
+box.onkeydown=ev=>{if(ev.key==='Escape')close(false);};
+document.body.appendChild(box);box.querySelector('[data-a="'+(no?0:1)+'"]').focus();
+});
+}
+function closeAsk(){const old=document.querySelector('.pop');if(old)old.close();}
+const tell=message=>ask(message,'OK','');
+/* 2027-01-02 is shown as 02-Jan-2027 */
+const niceDate=k=>{const [y,m,d]=String(k).split('-');return d+'-'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]+'-'+y;};
 function logForm(entry,heading){
 const list=routines();
-app.innerHTML='<a class="back" href="#">&larr; Home</a><h1>'+heading+'</h1><form id="f"><label>Date<input type="date" id="date" required value="'+esc(entry.date)+'"></label><label>Workout<select id="what">'+list.map(q=>'<option value="'+q.key+'">'+q.title+'</option>').join('')+'<option value="">Other (type a name)</option></select></label><label id="otherBox">Name<input id="other" maxlength="80"></label><label>Minutes<input type="number" id="mins" min="0" max="600" inputmode="numeric" value="'+esc(entry.mins||'')+'"></label><div id="ex"></div><label>Notes<textarea id="notes" rows="3">'+esc(entry.notes||'')+'</textarea></label><button>Save to log</button></form><div class="row"><a class="btn alt" id="view" href="#log">View my log</a></div>';
+app.innerHTML='<a class="back" href="#">&larr; Home</a><h1>'+heading+'</h1><form id="f"><label>Date<span class="datebox"><span id="shownDate"></span><input type="date" id="date" required value="'+esc(entry.date)+'"></span></label><label>Workout<select id="what">'+list.map(q=>'<option value="'+q.key+'">'+q.title+'</option>').join('')+'<option value="">Other (type a name)</option></select></label><label id="otherBox">Name<input id="other" maxlength="80"></label><label>Minutes<input type="number" id="mins" min="0" max="600" inputmode="numeric" value="'+esc(entry.mins||'')+'"></label><div id="ex"></div><label>Notes<textarea id="notes" rows="3">'+esc(entry.notes||'')+'</textarea></label><button>Save to log</button></form><div class="row"><a class="btn alt" id="view" href="#log">View my log</a></div>';
 const $=id=>document.getElementById(id),sel=$('what');
 sel.value=entry.key===undefined?list[0].key:entry.key;
 if(!sel.value)$('other').value=entry.title||'';
@@ -530,6 +555,9 @@ return '<label>'+esc(x.n)+' <small>'+esc(amount(x))+'</small><input data-i="'+i+
 $('ex').innerHTML=rows?'<p class="muted">Weights used (optional)</p>'+rows:'';
 };
 sel.onchange=fields;fields();
+const showDate=()=>{$('shownDate').textContent=$('date').value?niceDate($('date').value):'Choose a date';};
+$('date').oninput=$('date').onchange=showDate;showDate();
+$('date').onclick=()=>{try{$('date').showPicker();}catch(err){}};
 $('view').onclick=ev=>{ev.preventDefault();openLog();};
 $('f').onsubmit=ev=>{
 ev.preventDefault();
@@ -557,15 +585,15 @@ for(let d=1;d<=days;d++){
 const k=dayKey(y,m,d),has=done.has(k),later=k>now;
 if(has)yes++;else if(!later)no++;
 const state=has?'logged':later?'later':'missed';
-cells+='<button class="day '+state+(k===now?' today':'')+(k===picked?' picked':'')+'" data-day="'+k+'" aria-label="'+k+(has?', workout logged':later?'':', not logged')+'">'+d+'<i>'+(has?'✓':'')+'</i></button>';
+cells+='<button class="day '+state+(k===now?' today':'')+(k===picked?' picked':'')+'" data-day="'+k+'" aria-label="'+niceDate(k)+(has?', workout logged':later?'':', not logged')+'">'+d+'<i>'+(has?'✓':'')+'</i></button>';
 }
 return '<div class="card"><div class="month"><button class="alt" id="prev" aria-label="Previous month">‹</button><h3>'+shown.toLocaleDateString('en-GB',{month:'long',year:'numeric'})+'</h3><button class="alt" id="next" aria-label="Next month">›</button></div><div class="cal">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(n=>'<small>'+n+'</small>').join('')+cells+'</div><p class="muted"><span class="key logged"></span> Logged: '+yes+' &nbsp; <span class="key missed"></span> Not logged: '+no+'</p></div>';
 }
 function logPage(){
 const all=readLog(),list=picked?all.filter(e=>e.date===picked):all;
-const card=e=>'<a class="card entry" href="#log/'+esc(e.id)+'"><span><small>'+esc(e.date)+'</small><br><b>'+esc(e.title)+'</b>'+(e.mins?' · '+esc(e.mins)+' min':'')+'</span><span aria-hidden="true">&rsaquo;</span></a>';
+const card=e=>'<a class="card entry" href="#log/'+esc(e.id)+'"><span><small>'+esc(niceDate(e.date))+'</small><br><b>'+esc(e.title)+'</b>'+(e.mins?' · '+esc(e.mins)+' min':'')+'</span><span aria-hidden="true">&rsaquo;</span></a>';
 const add=picked&&picked>today()?'':'<div class="row"><button id="add">Add a workout'+(picked?' on this day':'')+'</button></div>';
-app.innerHTML='<a class="back" href="#">&larr; Home</a><h1>My workout log</h1><a class="demo" href="#account">'+(user?(syncError?'Sync problem · My account':'Saved to '+esc(user.email)):'Saved on this phone only · Sign in')+'</a>'+calendar(all)+(picked?'<p class="script">'+picked+(list.length?'':' · nothing logged')+'</p>':'<p class="script">'+all.length+' workout'+(all.length===1?'':'s')+' saved</p>')+add+list.map(card).join('')+(picked?'<div class="row"><button class="alt" id="every">Show all workouts</button></div>':'');
+app.innerHTML='<a class="back" href="#">&larr; Home</a><h1>My workout log</h1><a class="demo" href="#account">'+(user?(syncError?'Sync problem · My account':'Saved to '+esc(user.email)):'Saved on this phone only · Sign in')+'</a>'+calendar(all)+(picked?'<p class="script">'+niceDate(picked)+(list.length?'':' · nothing logged')+'</p>':'<p class="script">'+all.length+' workout'+(all.length===1?'':'s')+' saved</p>')+add+list.map(card).join('')+(picked?'<div class="row"><button class="alt" id="every">Show all workouts</button></div>':'');
 const on=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn;};
 const move=n=>{shown=new Date(shown.getFullYear(),shown.getMonth()+n,1);picked=null;logPage();};
 on('prev',()=>move(-1));on('next',()=>move(1));
@@ -577,9 +605,9 @@ app.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{picked=picked===b.d
 function entryPage(id){
 const all=readLog(),e=all.find(v=>v.id===id),back='<a class="back" href="#log">&larr; My log</a>';
 if(!e){app.innerHTML=back+'<p class="muted">This workout is not here. It may still be loading.</p>';return;}
-app.innerHTML=back+'<h1>'+esc(e.date)+'</h1><div class="card"><p><b>'+esc(e.title)+'</b>'+(e.mins?' · '+esc(e.mins)+' min':'')+'</p>'+(e.ex.length?'<ul>'+e.ex.map(v=>'<li>'+esc(v.n)+': '+esc(v.v)+'</li>').join('')+'</ul>':'')+(e.notes?'<p>'+esc(e.notes)+'</p>':'')+'</div><div class="row foot"><button class="alt" id="edit">Edit</button><button class="alt" id="del">Delete</button></div>';
+app.innerHTML=back+'<h1>'+esc(niceDate(e.date))+'</h1><div class="card"><p><b>'+esc(e.title)+'</b>'+(e.mins?' · '+esc(e.mins)+' min':'')+'</p>'+(e.ex.length?'<ul>'+e.ex.map(v=>'<li>'+esc(v.n)+': '+esc(v.v)+'</li>').join('')+'</ul>':'')+(e.notes?'<p>'+esc(e.notes)+'</p>':'')+'</div><div class="row foot"><button class="alt" id="edit">Edit</button><button class="alt" id="del">Delete</button></div>';
 document.getElementById('edit').onclick=()=>logForm(e,'Edit workout');
-document.getElementById('del').onclick=()=>{if(confirm('Delete this entry?')&&writeLog(all.filter(v=>v.id!==e.id)))openLog();};
+document.getElementById('del').onclick=async()=>{if(await ask('Delete this entry?','Delete','Keep')&&writeLog(readLog().filter(v=>v.id!==e.id)))openLog();};
 }
 /* after a workout: offer to save it, already filled in */
 function offerSave(run,heading){
@@ -654,7 +682,7 @@ document.getElementById('done').onclick=()=>{/* the standard weight counts unles
 if(S.kg&&wt&&S.w[at]===undefined)S.w[at]=S.kg;next();};
 const again=document.getElementById('restart');
 if(again)again.onclick=()=>{S.ms=0;S.last=Date.now();again.blur();tick();};
-document.getElementById('end').onclick=()=>{if(!confirm('End this workout?'))return;const run=S;if(!run.i&&!Object.values(run.w).some(Boolean)){show();return;}stop();offerSave(run,'Save what you did?');};
+document.getElementById('end').onclick=async()=>{const run=S;if(!await ask('End this workout?','End','Cancel')||S!==run)return;if(!run.i&&!Object.values(run.w).some(Boolean)){show();return;}stop();offerSave(run,'Save what you did?');};
 tick();scrollTo(0,0);
 }
 function tick(){
@@ -674,6 +702,7 @@ const run=S;
 stop();
 offerSave(run,'Workout complete');
 }
+addEventListener('hashchange',closeAsk);
 addEventListener('hashchange',show);
 show();
 </script>

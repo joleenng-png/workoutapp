@@ -89,6 +89,11 @@ a.entry{display:flex;justify-content:space-between;align-items:center;gap:10px;m
 .datebox:focus-within{outline:2px solid var(--rose)}
 /* no double-tap or pinch zoom; scrolling still works */
 *{touch-action:pan-x pan-y}
+.pop button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+/* weekly goal confetti */
+.confetti{position:fixed;inset:0;z-index:10;overflow:hidden;pointer-events:none}
+.confetti i{position:absolute;top:-20px;border-radius:2px;animation:fall linear both}
+@keyframes fall{to{transform:translate(var(--drift),110vh) rotate(720deg)}}
 </style>
 </head>
 <body>
@@ -539,6 +544,18 @@ function closeAsk(){const old=document.querySelector('.pop');if(old)old.close();
 const tell=message=>ask(message,'OK','');
 /* 2027-01-02 is shown as 02-Jan-2027 */
 const niceDate=k=>{const [y,m,d]=String(k).split('-');return d+'-'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]+'-'+y;};
+/* weekly goal: work out on 3 different days, Monday to Sunday */
+const GOAL=3;
+let cheer=0;
+const weekOf=k=>{const [y,m,d]=k.split('-').map(Number),t=new Date(y,m-1,d);t.setDate(d-(t.getDay()+6)%7);return dayKey(t.getFullYear(),t.getMonth(),t.getDate());};
+const weekDays=all=>new Set(all.filter(e=>weekOf(e.date)===weekOf(today())).map(e=>e.date)).size;
+function confetti(){
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const box=document.createElement('div');box.className='confetti';box.setAttribute('aria-hidden','true');
+const colours=['#ad4d68','#f3a9bb','#c39a6b','#fff6f6','#e98fa6','#f4d58d'];
+for(let i=0;i<120;i++){const p=document.createElement('i');p.style.cssText='left:'+Math.random()*100+'%;background:'+colours[i%colours.length]+';width:'+(6+Math.random()*6)+'px;height:'+(8+Math.random()*8)+'px;animation-duration:'+(2.4+Math.random()*2)+'s;animation-delay:'+Math.random()*1.2+'s;--drift:'+(Math.random()*160-80)+'px';box.appendChild(p);}
+document.body.appendChild(box);setTimeout(()=>box.remove(),6000);
+}
 function logForm(entry,heading){
 const list=routines();
 app.innerHTML='<a class="back" href="#">&larr; Home</a><h1>'+heading+'</h1><form id="f"><label>Date<span class="datebox"><span id="shownDate"></span><input type="date" id="date" required value="'+esc(entry.date)+'"></span></label><label>Workout<select id="what">'+list.map(q=>'<option value="'+q.key+'">'+q.title+'</option>').join('')+'<option value="">Other (type a name)</option></select></label><label id="otherBox">Name<input id="other" maxlength="80"></label><label>Minutes<input type="number" id="mins" min="0" max="600" inputmode="numeric" value="'+esc(entry.mins||'')+'"></label><div id="ex"></div><label>Notes<textarea id="notes" rows="3">'+esc(entry.notes||'')+'</textarea></label><button>Save to log</button></form><div class="row"><a class="btn alt" id="view" href="#log">View my log</a></div>';
@@ -569,7 +586,8 @@ const item={id:entry.id||Date.now()+'-'+Math.random().toString(36).slice(2),date
 const all=readLog().filter(e=>e.id!==item.id);
 all.unshift(item);
 all.sort((a,b)=>b.date.localeCompare(a.date));
-if(writeLog(all))openLog();
+const had=weekDays(readLog());
+if(writeLog(all)){if(had<GOAL&&weekDays(all)>=GOAL)cheer=weekDays(all);openLog();}
 };
 scrollTo(0,0);
 }
@@ -592,10 +610,11 @@ cells+='<button class="day '+state+(k===now?' today':'')+(k===picked?' picked':'
 return '<div class="card"><div class="month"><button class="alt" id="prev" aria-label="Previous month">‹</button><h3>'+shown.toLocaleDateString('en-GB',{month:'long',year:'numeric'})+'</h3><button class="alt" id="next" aria-label="Next month">›</button></div><div class="cal">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(n=>'<small>'+n+'</small>').join('')+cells+'</div><p class="muted"><span class="key logged"></span> Logged: '+yes+' &nbsp; <span class="key missed"></span> Not logged: '+no+'</p></div>';
 }
 function logPage(){
+if(cheer){const n=cheer;cheer=0;confetti();tell('Good job, you did '+n+' workouts this week!');}
 const all=readLog(),list=picked?all.filter(e=>e.date===picked):all;
 const card=e=>'<a class="card entry" href="#log/'+esc(e.id)+'"><span><small>'+esc(niceDate(e.date))+'</small><br><b>'+esc(e.title)+'</b>'+(e.mins?' · '+esc(e.mins)+' min':'')+'</span><span aria-hidden="true">&rsaquo;</span></a>';
 const add=picked&&picked>today()?'':'<div class="row"><button id="add">Add a workout'+(picked?' on this day':'')+'</button></div>';
-app.innerHTML='<a class="back" href="#">&larr; Home</a><h1>My workout log</h1><a class="demo" href="#account">'+(user?(syncError?'Sync problem · My account':'Saved to '+esc(user.email)):'Saved on this phone only · Sign in')+'</a>'+calendar(all)+(picked?'<p class="script">'+niceDate(picked)+(list.length?'':' · nothing logged')+'</p>':'<p class="script">'+all.length+' workout'+(all.length===1?'':'s')+' saved</p>')+add+list.map(card).join('')+(picked?'<div class="row"><button class="alt" id="every">Show all workouts</button></div>':'');
+app.innerHTML='<a class="back" href="#">&larr; Home</a><h1>My workout log</h1>'+(!user?'<a class="demo" href="#account">Saved on this phone only · Sign in</a>':syncError?'<a class="demo" href="#account">Sync problem · My account</a>':'')+calendar(all)+(picked?'<p class="script">'+niceDate(picked)+(list.length?'':' · nothing logged')+'</p>':'<p class="script">'+all.length+' workout'+(all.length===1?'':'s')+' saved</p>')+add+list.map(card).join('')+(picked?'<div class="row"><button class="alt" id="every">Show all workouts</button></div>':'');
 const on=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn;};
 const move=n=>{shown=new Date(shown.getFullYear(),shown.getMonth()+n,1);picked=null;logPage();};
 on('prev',()=>move(-1));on('next',()=>move(1));

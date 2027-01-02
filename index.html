@@ -76,6 +76,9 @@ main button#refresh:hover,main button#refresh:active{background:transparent;box-
 /* small restart icon just left of the timer */
 .timer{display:grid;grid-template-columns:36px auto 36px;justify-content:center;align-items:center;gap:6px}
 main .timer button{width:36px;height:36px;padding:0;border-radius:50%;font-size:1.25rem;line-height:1;letter-spacing:0}
+/* slim rows in the log */
+a.entry{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;padding:10px 18px;color:var(--ink);text-decoration:none;line-height:1.35}
+.foot{margin-top:28px}
 </style>
 </head>
 <body>
@@ -464,7 +467,7 @@ local.slice(0,500).forEach(e=>batch.set(entryRef(e.id),e));
 batch.commit().then(()=>{localStorage.setItem(KEY,JSON.stringify(local.slice(500)));redraw();}).catch(syncFailed);
 }
 /* redraw after sign-in or new data, but never in the middle of a workout or a form */
-function redraw(){if(['','#log','#account'].includes(location.hash)&&!document.getElementById('f')&&!document.getElementById('auth'))show();}
+function redraw(){if((['','#log','#account'].includes(location.hash)||location.hash.startsWith('#log/'))&&!document.getElementById('f')&&!document.getElementById('auth'))show();}
 const fbReady=(async()=>{
 const [a,au,fs]=await Promise.all(['app','auth','firestore'].map(n=>import(FB+'firebase-'+n+'.js')));
 const app=a.initializeApp(FB_CONFIG);
@@ -495,7 +498,7 @@ say('One moment…');
 if(!await fbReady){say('Could not reach the sign-in service. Check your connection and refresh.');return;}
 try{await fn($('email').value.trim(),$('pass').value);done();}catch(err){say(AUTH_ERRORS[err.code]||'That did not work ('+(err.code||err.message)+').');}
 };
-const signedIn=()=>{show();uploadLocal();};
+const signedIn=()=>{history.replaceState(null,'',location.pathname+location.search);show();uploadLocal();};
 form.onsubmit=ev=>{ev.preventDefault();run((e,p)=>fb.signInWithEmailAndPassword(fb.auth,e,p),signedIn);};
 $('create').onclick=()=>{if(form.reportValidity())run((e,p)=>fb.createUserWithEmailAndPassword(fb.auth,e,p),signedIn);};
 $('forgot').onclick=ev=>{ev.preventDefault();if(!$('email').value.trim()){say('Type your email address first.');return;}run(e=>fb.sendPasswordResetEmail(fb.auth,e),()=>say('If that email has an account, a reset link is on its way. Check spam too.'));};
@@ -506,6 +509,9 @@ const ORDER=['Arms','Abs','Legs','Glutes','Full body','Back','Stretches'];
 const ordered=cats=>cats.map((c,i)=>[c,i]).sort((a,b)=>ORDER.indexOf(a[0][0])-ORDER.indexOf(b[0][0]));
 const routines=()=>Object.entries(data).flatMap(([p,cats])=>ordered(cats).flatMap(([c,i])=>c[1].map((rt,k)=>({key:p+'/'+i+'/'+k,rt,title:(p==='home'?'Home':'Gym')+' · '+c[0]+' · '+(rt.label||'Variation '+(k+1))}))));
 /* form for a new entry, or for editing the entry with the same id */
+/* only these get a weight box: drawn with a weight, a kg amount, or a cable or plate move */
+const WEIGHTED=['Goblet squat pulse','Weighted circles (weight plate)','Single leg march','Rope face pulls','Seated cable rows','Single arm cable row','Straight arm pull downs','Wide grip lat pulldowns'];
+const usesWeight=x=>!!x.w||/kg/.test(x.r)||WEIGHTED.includes(x.n);
 function logForm(entry,heading){
 const list=routines();
 app.innerHTML='<a class="back" href="#">&larr; Home</a><h1>'+heading+'</h1><form id="f"><label>Date<input type="date" id="date" required value="'+esc(entry.date)+'"></label><label>Workout<select id="what">'+list.map(q=>'<option value="'+q.key+'">'+q.title+'</option>').join('')+'<option value="">Other (type a name)</option></select></label><label id="otherBox">Name<input id="other" maxlength="80"></label><label>Minutes<input type="number" id="mins" min="0" max="600" inputmode="numeric" value="'+esc(entry.mins||'')+'"></label><div id="ex"></div><label>Notes<textarea id="notes" rows="3">'+esc(entry.notes||'')+'</textarea></label><button>Save to log</button></form><div class="row"><a class="btn alt" id="view" href="#log">View my log</a></div>';
@@ -516,10 +522,12 @@ const fields=()=>{
 const q=list.find(q=>q.key===sel.value);
 $('otherBox').hidden=!!q;
 const last=readLog().find(e=>e.key===sel.value&&e.id!==entry.id);
-$('ex').innerHTML=q?'<p class="muted">Weight and reps you did (optional)</p>'+q.rt.list.map((x,i)=>{
+const rows=q?q.rt.list.map((x,i)=>{
 const saved=entry.key===q.key&&entry.ex&&entry.ex.find(v=>v.n===x.n);
+if(!usesWeight(x)&&!saved)return '';
 const prev=last&&last.ex.find(v=>v.n===x.n);
-return '<label>'+esc(x.n)+' <small>'+esc(amount(x))+'</small><input data-i="'+i+'" maxlength="200" value="'+esc(saved?saved.v:'')+'" placeholder="'+esc(prev?'Last time: '+prev.v:'e.g. 10 kg x 10')+'"></label>';}).join(''):'';
+return '<label>'+esc(x.n)+' <small>'+esc(amount(x))+'</small><input data-i="'+i+'" maxlength="200" value="'+esc(saved?saved.v:'')+'" placeholder="'+esc(prev?'Last time: '+prev.v:'e.g. 10 kg')+'"></label>';}).join(''):'';
+$('ex').innerHTML=rows?'<p class="muted">Weights used (optional)</p>'+rows:'';
 };
 sel.onchange=fields;fields();
 $('view').onclick=ev=>{ev.preventDefault();openLog();};
@@ -555,18 +563,23 @@ return '<div class="card"><div class="month"><button class="alt" id="prev" aria-
 }
 function logPage(){
 const all=readLog(),list=picked?all.filter(e=>e.date===picked):all;
-const card=e=>'<div class="card"><p class="script">'+esc(e.date)+'</p><p><b>'+esc(e.title)+'</b>'+(e.mins?' · '+esc(e.mins)+' min':'')+'</p>'+(e.ex.length?'<ul>'+e.ex.map(v=>'<li>'+esc(v.n)+': '+esc(v.v)+'</li>').join('')+'</ul>':'')+(e.notes?'<p>'+esc(e.notes)+'</p>':'')+'<div class="row"><button class="alt" data-edit="'+esc(e.id)+'">Edit</button><button class="alt" data-del="'+esc(e.id)+'">Delete</button></div></div>';
+const card=e=>'<a class="card entry" href="#log/'+esc(e.id)+'"><span><small>'+esc(e.date)+'</small><br><b>'+esc(e.title)+'</b>'+(e.mins?' · '+esc(e.mins)+' min':'')+'</span><span aria-hidden="true">&rsaquo;</span></a>';
 const add=picked&&picked>today()?'':'<div class="row"><button id="add">Add a workout'+(picked?' on this day':'')+'</button></div>';
-app.innerHTML='<a class="back" href="#">&larr; Home</a><h1>My workout log</h1><a class="demo" href="#account">'+(user?(syncError?'Sync problem · My account':'Saved to '+esc(user.email)):'Saved on this phone only · Sign in')+'</a>'+calendar(all)+(picked?'<p class="script">'+picked+(list.length?'':' · nothing logged')+'</p>':'<p class="script">'+all.length+' workout'+(all.length===1?'':'s')+' saved</p>')+add+list.map(card).join('')+(picked?'<div class="row"><button class="alt" id="every">Show all workouts</button></div>':'')+(all.length?'<button class="alt" id="backup">Download a backup</button>':'');
+app.innerHTML='<a class="back" href="#">&larr; Home</a><h1>My workout log</h1><a class="demo" href="#account">'+(user?(syncError?'Sync problem · My account':'Saved to '+esc(user.email)):'Saved on this phone only · Sign in')+'</a>'+calendar(all)+(picked?'<p class="script">'+picked+(list.length?'':' · nothing logged')+'</p>':'<p class="script">'+all.length+' workout'+(all.length===1?'':'s')+' saved</p>')+add+list.map(card).join('')+(picked?'<div class="row"><button class="alt" id="every">Show all workouts</button></div>':'');
 const on=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn;};
 const move=n=>{shown=new Date(shown.getFullYear(),shown.getMonth()+n,1);picked=null;logPage();};
 on('prev',()=>move(-1));on('next',()=>move(1));
 on('every',()=>{picked=null;logPage();});
 on('add',()=>logForm({date:picked||today()},'Log a workout'));
 app.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{picked=picked===b.dataset.day?null:b.dataset.day;logPage();});
-app.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>logForm(all.find(e=>e.id===b.dataset.edit),'Edit workout'));
-app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Delete this entry?')&&writeLog(all.filter(e=>e.id!==b.dataset.del)))logPage();});
-on('backup',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(all,null,2)],{type:'application/json'}));a.download='workout-log.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
+}
+/* one logged workout, with Edit and Delete at the bottom */
+function entryPage(id){
+const all=readLog(),e=all.find(v=>v.id===id),back='<a class="back" href="#log">&larr; My log</a>';
+if(!e){app.innerHTML=back+'<p class="muted">This workout is not here. It may still be loading.</p>';return;}
+app.innerHTML=back+'<h1>'+esc(e.date)+'</h1><div class="card"><p><b>'+esc(e.title)+'</b>'+(e.mins?' · '+esc(e.mins)+' min':'')+'</p>'+(e.ex.length?'<ul>'+e.ex.map(v=>'<li>'+esc(v.n)+': '+esc(v.v)+'</li>').join('')+'</ul>':'')+(e.notes?'<p>'+esc(e.notes)+'</p>':'')+'</div><div class="row foot"><button class="alt" id="edit">Edit</button><button class="alt" id="del">Delete</button></div>';
+document.getElementById('edit').onclick=()=>logForm(e,'Edit workout');
+document.getElementById('del').onclick=()=>{if(confirm('Delete this entry?')&&writeLog(all.filter(v=>v.id!==e.id)))openLog();};
 }
 /* after a workout: offer to save it, already filled in */
 function offerSave(run,heading){
@@ -589,7 +602,7 @@ function show(){
 stop();
 const [place,c,r]=location.hash.slice(1).split('/');
 if(place==='account'){accountPage();scrollTo(0,0);return;}
-if(place==='log'){if(c==='new')logForm({date:today()},'Log a workout');else logPage();return;}
+if(place==='log'){if(c==='new')logForm({date:today()},'Log a workout');else if(c)entryPage(c);else logPage();return;}
 const cats=Object.hasOwn(data,place)?data[place]:null;
 const title=place==='home'?'Home':'Gym';
 const rt=cats&&cats[c]&&cats[c][1][r];
@@ -616,7 +629,7 @@ S.ms=0;S.anim=0;S.secs=cur.rest||x.t||0;S.last=Date.now();
 const nextStep=S.list.slice(S.i+1).find(q=>q.x)||{},nextX=nextStep.x;
 /* weight box: for this exercise, or during a rest for the one just finished */
 const at=cur.rest?S.i-1:S.i,wx=S.list[at].x;
-const field=['walk','run','stretch'].includes(wx.m)||M[wx.m].hold?'':'<label>Weight used'+(cur.rest?' for '+wx.n:'')+' <small>(optional)</small><input id="wt" maxlength="20" autocomplete="off" enterkeyhint="done"></label>';
+const field=!usesWeight(wx)?'':'<label>Weight used'+(cur.rest?' for '+wx.n:'')+' <small>(optional)</small><input id="wt" maxlength="20" autocomplete="off" enterkeyhint="done"></label>';
 const buttons=field+'<div class="row"><button class="alt" id="before"'+(S.i?'':' disabled')+'>&larr; Before</button><button id="done">'+(S.i===S.list.length-1?'Finish':'Next &rarr;')+'</button></div><div class="row"><button class="alt" id="end">End workout</button></div>';
 const head='<p class="muted">'+cur.label+' · step '+(S.i+1)+' of '+S.list.length+'</p>';
 const time=S.secs?'<div class="timer"><button id="restart" aria-label="Restart timer" title="Restart timer">&#8634;</button><p class="big" id="time"></p></div>':'';

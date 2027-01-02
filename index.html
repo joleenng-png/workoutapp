@@ -118,6 +118,7 @@ dlStretch:{a:P(lie,{h:[54,108],s:[66,120],k:[88,102],f:[120,106],e:[84,112],w:[9
 hundred:{a:P(lie,{h:[54,108],s:[66,120],k:[112,102],f:[146,100],e:[90,120],w:[114,118]}),b:P(lie,{h:[54,108],s:[66,120],k:[112,102],f:[146,100],e:[90,132],w:[114,136]}),cue:'Head up, pump your straight arms, breathe steadily.'},
 ankleReach:{a:P(lie,{h:[48,115],s:[62,126],k:[128,108],f:[130,143],e:[90,130],w:[124,140],e2:[84,122],w2:[106,126]}),b:P(lie,{h:[54,108],s:[68,120],k:[128,108],f:[130,143],e:[84,122],w:[106,126],e2:[96,130],w2:[126,140]}),cue:'Shoulders up, reach side to side for your ankles.'},
 reachThrough:{a:P(lie,{h:[44,122],s:[58,132],k:[120,106],f:[144,132],e:[62,112],w:[70,92]}),b:P(lie,{h:[58,102],s:[70,116],k:[120,106],f:[144,132],e:[98,118],w:[126,122]}),cue:'Curl up and reach your hands between your knees.'},
+restFlat:{a:{h:[36,132],s:[56,136],p:[106,137],k:[140,139],f:[174,140],e:[74,142],w:[94,143]},cue:'Lie back and breathe.'},
 crunch:{a:P(lie,{e:[45,118],w:[34,128]}),b:P(lie,{h:[55,105],s:[66,116],e:[62,98],w:[50,108]}),cue:'Lift shoulders off the floor, not your neck.'},
 deadBug:{a:P(lie,{k:[105,100],f:[135,100],e:[54,115],w:[54,93],e2:[54,115],w2:[54,93]}),b:P(lie,{k:[105,100],f:[135,100],k2:[135,130],f2:[168,132],e:[35,125],w:[15,122],e2:[54,115],w2:[54,93]}),cue:'Lower the opposite arm and leg. Lower back stays down.'},
 bicycle:{a:P(lie,{h:[50,108],s:[62,118],k:[85,102],f:[112,112],k2:[135,122],f2:[168,122],e:[70,100],w:[52,100]}),b:P(lie,{h:[50,108],s:[62,118],k:[135,122],f:[168,122],k2:[85,102],f2:[112,112],e:[70,100],w:[52,100]}),cue:'Elbow toward the opposite knee.'},
@@ -558,7 +559,7 @@ const field=['walk','run','stretch'].includes(wx.m)||M[wx.m].hold?'':'<label>Wei
 const buttons=field+'<div class="row"><button class="alt" id="before"'+(S.i?'':' disabled')+'>&larr; Before</button><button id="done">'+(S.i===S.list.length-1?'Finish':'Next &rarr;')+'</button></div><div class="row"><button class="alt" id="end">End workout</button></div>';
 const head='<p class="muted">'+cur.label+' · step '+(S.i+1)+' of '+S.list.length+'</p>';
 const time=S.secs?'<div class="timer"><button id="restart" aria-label="Restart timer" title="Restart timer">&#8634;</button><p class="big" id="time"></p></div>':'';
-if(cur.rest){app.innerHTML=head+'<h1>Rest</h1>'+time+'<p class="script">next up: '+nextX.n+(nextStep.side?', '+nextStep.side.toLowerCase():'')+'</p>'+buttons;}
+if(cur.rest){app.innerHTML=head+'<div class="stage"><svg viewBox="'+box('restFlat')+'" role="img" aria-label="Kitten lying flat, resting">'+draw('restFlat',0)+'</svg></div><h1>Rest</h1>'+time+'<p class="script">next up: '+nextX.n+(nextStep.side?', '+nextStep.side.toLowerCase():'')+'</p>'+buttons;}
 else{
 app.innerHTML=head+'<div class="stage"><svg id="fig" viewBox="'+box(x.m)+'" role="img" aria-label="Animation of '+x.n+'"></svg></div><h1>'+x.n+'</h1><p class="script">'+(cur.side?'<b>'+cur.side+'</b> · ':'')+x.r+'</p>'+time+'<p class="muted">'+M[x.m].cue+'</p><a class="demo" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(x.n+' exercise proper form')+'">Watch a real demonstration</a>'+buttons+guide(x);
 /* optional real GIF: add gifs/<exercise-name>.gif to your project */

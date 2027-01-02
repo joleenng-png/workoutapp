@@ -113,6 +113,11 @@ legPress:{a:{h:[45,75],s:[55,88],p:[75,130],k:[90,90],f:[125,100],e:[65,110],w:[
 legExt:{a:P(sit),b:P(sit,{f:[165,100]}),x:seat,cue:'Straighten your knees, lower slowly.'},
 legCurl:{a:P(sit,{f:[165,100]}),b:P(sit,{f:[108,140]}),x:seat,cue:'Pull your heels down and back.'},
 abduct:{a:P(sit,{k:[108,104],f:[112,143],k2:[102,104],f2:[100,143]}),b:P(sit,{k:[128,98],f:[140,140],k2:[62,104],f2:[50,143]}),x:seat,cue:'Push your knees apart, return with control.'},
+toeTap:{a:P(lie,{k:[104,100],f:[140,100],e:[72,142],w:[92,143]}),b:P(lie,{k:[104,100],f:[140,100],k2:[120,112],f2:[146,140],e:[72,142],w:[92,143]}),cue:'Dip one toe to the floor, then switch. Back stays flat.'},
+dlStretch:{a:P(lie,{h:[54,108],s:[66,120],k:[88,102],f:[120,106],e:[84,112],w:[94,98]}),b:P(lie,{h:[54,108],s:[66,120],k:[136,118],f:[170,106],e:[50,94],w:[36,74]}),cue:'Reach arms and legs long, then hug back in.'},
+hundred:{a:P(lie,{h:[54,108],s:[66,120],k:[112,102],f:[146,100],e:[90,120],w:[114,118]}),b:P(lie,{h:[54,108],s:[66,120],k:[112,102],f:[146,100],e:[90,132],w:[114,136]}),cue:'Head up, pump your straight arms, breathe steadily.'},
+ankleReach:{a:P(lie,{h:[48,115],s:[62,126],k:[128,108],f:[130,143],e:[90,130],w:[124,140],e2:[84,122],w2:[106,126]}),b:P(lie,{h:[54,108],s:[68,120],k:[128,108],f:[130,143],e:[84,122],w:[106,126],e2:[96,130],w2:[126,140]}),cue:'Shoulders up, reach side to side for your ankles.'},
+reachThrough:{a:P(lie,{h:[44,122],s:[58,132],k:[120,106],f:[144,132],e:[62,112],w:[70,92]}),b:P(lie,{h:[58,102],s:[70,116],k:[120,106],f:[144,132],e:[98,118],w:[126,122]}),cue:'Curl up and reach your hands between your knees.'},
 crunch:{a:P(lie,{e:[45,118],w:[34,128]}),b:P(lie,{h:[55,105],s:[66,116],e:[62,98],w:[50,108]}),cue:'Lift shoulders off the floor, not your neck.'},
 deadBug:{a:P(lie,{k:[105,100],f:[135,100],e:[54,115],w:[54,93],e2:[54,115],w2:[54,93]}),b:P(lie,{k:[105,100],f:[135,100],k2:[135,130],f2:[168,132],e:[35,125],w:[15,122],e2:[54,115],w2:[54,93]}),cue:'Lower the opposite arm and leg. Lower back stays down.'},
 bicycle:{a:P(lie,{h:[50,108],s:[62,118],k:[85,102],f:[112,112],k2:[135,122],f2:[168,122],e:[70,100],w:[52,100]}),b:P(lie,{h:[50,108],s:[62,118],k:[135,122],f:[168,122],k2:[85,102],f2:[112,112],e:[70,100],w:[52,100]}),cue:'Elbow toward the opposite knee.'},
@@ -203,14 +208,14 @@ const data={
 home:[
 ['Legs',[R('Leg day',[T('Side lunges',60,'sideLunge'),T('Sumo squat and arm circles',60,'sumoCircles'),T('Sumo squat and heel raise',60,'sumoHeel'),T('Lunges',60,'lunge'),T('Pilates frog presses',60,'frogPress'),T('Lying open and shut legs',60,'openShut')],{rounds:2,label:'Mat legs'})]],
 ['Glutes',[R('Glute day',[T('Plank single leg lift',30,'plankLift'),T('Plank leg lift and cross',30,'plankCross'),T('Goblet squat pulse',30,'sumoPulse'),T('Single leg glute bridge',30,'oneBridge'),T('Glute bridge hold',30,'bridgeHold')],{rounds:3,label:'Mat glutes',mins:20})]],
-['Arms',[R('Arm day',arms,{label:'Dumbbell arms'})]],
-['Abs',[R('Ab day',both([['Dead bugs','deadBug'],['Glute bridge','bridge'],['Glute bridge march','bridgeMarch'],['Alternate elbow to knee','bicycle'],['Plank','plank'],['Knee tuck to leg raise','tuckRaise'],['Reverse plank','reversePlank'],['Reverse plank to L sit','lsit']],{r:'30 reps',sets:3}),{label:'Mat abs',mins:45})]],
+['Arms',[R('Arm day',arms,{label:'Dumbbell arms',kg:'2 kg',note:'2 kg dumbbells'})]],
+['Abs',[R('Ab day',both([['Dead bugs','deadBug'],['Glute bridge','bridge'],['Glute bridge march','bridgeMarch'],['Alternate elbow to knee','bicycle'],['Plank','plank'],['Knee tuck to leg raise','tuckRaise'],['Reverse plank','reversePlank'],['Reverse plank to L sit','lsit']],{r:'30 reps',sets:3}),{label:'Mat abs',mins:45}),R('Ab day 2',both([['Toe taps','toeTap'],['Double leg stretch','dlStretch'],['Pilates 100s','hundred'],['Side ankle reaches','ankleReach'],['Reach throughs','reachThrough']],{r:'30 reps',sets:3}),{label:'Mat abs 2',mins:25})]],
 ['Full body',[R('Full body',[e('Weighted left arm raise to squat','12 reps','sideRaise',{w:6}),e('Weighted right arm raise to squat','12 reps','sideRaise',{w:6}),e('Dumbbell Romanian deadlift','12 reps','hinge',{w:7}),e('Weighted curtsy lunges','15 reps','curtsy',{w:6}),e('Weighted standing alternating crunch','30 reps','standCrunch',{w:6}),e('Push ups','10 reps','pushup'),e('Hip dips','30 reps','hipDip')],{rounds:3,note:'2–5 kg dumbbells',label:'Dumbbell full body routine',mins:40})]]
 ,stretches],
 gym:[
-['Arms',[R('Arm day',arms,{label:'Standard arm routine'})]],
+['Arms',[R('Arm day',arms,{label:'Standard arm routine',kg:'2 kg',note:'2 kg dumbbells'})]],
 ['Legs',[
-R('Legs 1',[T('Squat to lunge',45,'sqLunge'),T('Goblet squats',45,'squat',{w:7}),T('Sumo squat pulse',45,'sumoPulse'),T('Lateral lunge',45,'sideLunge')],{rounds:4,rest:15,label:'30 min legs',mins:25}),
+R('Legs 1',[T('Squat to lunge',45,'sqLunge'),T('Goblet squats',45,'squat',{w:7}),T('Sumo squat pulse',45,'sumoPulse'),T('Lateral lunge',45,'sideLunge')],{rounds:4,rest:15,label:'Simple legs',mins:25}),
 R('Legs 2',[e('Incline walk','30 min','walk',{t:1800}),e('Calf raises on side of treadmill','25 reps','calf',{sets:3}),e('Stretch','Take your time','stretch'),e('Plie squats','25 reps','sumo',{sets:3}),e('Curtsy lunge','12 reps','curtsy',{sets:3}),e('High knee lunge twist','12 reps','kneeTwist',{sets:3}),e('Inner thigh pulse up and down','15 reps','pliePulse',{sets:3}),e('Forward circles','15 reps','legCircle',{sets:3}),e('Backward circles','15 reps','legCircle',{sets:3,rev:1})],{label:'Legs and cardio'})]],
 ['Abs',[R('Ab day',[e('Run','1.6 km','run'),e('Weighted circles (weight plate)','20 each side','weightCircle'),e('Single leg march','30 each leg','march'),e('Knee taps','30 times','kneeTap'),T('Weighted dead bugs',60,'deadBug',{sets:3,w:6}),T('Bicycles',60,'bicycle',{sets:3}),e('Plank to knee tucks','12 reps','tuck',{sets:3}),e('Stretch','Take your time','stretch')],{label:'Abs and cardio'})]],
 ['Glutes',[R('Glute day',[e('Dumbbell Romanian deadlifts','10 reps · 10 kg each side','hinge',{sets:4,w:7}),e('Reverse lunge','10 reps · 5 kg each side','lunge',{sets:4,w:6}),e('Hip thrust','10 reps · 10–20 kg','thrust',{sets:4,w:10}),e('45 degree cable kickback','10 reps · 9 kg','cableKick',{sets:4}),e('Step ups','10 reps · 5–10 kg dumbbell','stepUp',{sets:4,w:6})],{label:'Full glute routine',mins:40})]],
@@ -379,6 +384,11 @@ stDeepFold:["From the forward fold, hold the backs of your ankles.", "Gently dra
 stSeated:["Sit with both legs straight in front of you.", "Reach for your feet with a long back.", "Fold a little further each time you breathe out."],
 stChild:["Kneel and sit your hips back towards your heels.", "Stretch your arms forward and rest your forehead down.", "Breathe slowly into your back."],
 stSplit:["Slide into your front split only as far as is comfortable.", "Support yourself with one hand and reach the other up.", "Use cushions under your hips if needed. Switch sides halfway through."],
+toeTap:["Lie on your back with your knees bent at 90 degrees over your hips.", "Lower one foot to tap the floor, keeping your lower back down.", "Bring it back up and switch legs."],
+dlStretch:["Lie back, lift your head and shoulders and hug your knees in.", "Breathe in and stretch your arms overhead and legs out long.", "Circle your arms back and draw your knees in again."],
+hundred:["Lie back with your head and shoulders lifted and legs raised.", "Reach your arms long by your sides and pump them up and down.", "Breathe in for five pumps and out for five."],
+ankleReach:["Lie on your back with knees bent and feet flat.", "Lift your shoulders and reach one hand towards the same side ankle.", "Come back through the middle and reach to the other side."],
+reachThrough:["Lie on your back with knees bent and arms pointing up.", "Curl up and reach both hands through between your knees.", "Lower slowly with control."],
 stretch:["Reach up tall and take a deep breath.", "Fold forward gently with soft knees.", "Hold each stretch for 20 to 30 seconds without bouncing."],
 sumo:["Step your feet wide and turn your toes out.", "Lower straight down, knees tracking over toes.", "Squeeze your glutes to stand."],
 kneeTwist:["Start in a low lunge with hands in front of your chest.", "Drive the back knee up to hip height as you stand.", "Twist toward the raised knee, then step back."],
@@ -526,7 +536,7 @@ app.innerHTML='<a class="back" href="#">&larr; Back</a><h1>'+title+' workouts</h
 scrollTo(0,0);
 }
 async function start(rt){
-S={list:steps(rt),i:0,ms:0,last:Date.now(),anim:0,auto:!!rt.rest};
+S={list:steps(rt),kg:rt.kg||'',i:0,ms:0,last:Date.now(),anim:0,auto:!!rt.rest};
 S.key=location.hash.slice(1);S.t0=Date.now();S.w={};
 step();
 clock=setInterval(tick,50);
@@ -554,12 +564,13 @@ if(wt){
 let before='';
 for(let k=at-1;k>=0&&!before;k--)if(S.list[k].x&&S.list[k].x.n===wx.n&&S.w[k])before='Previous set: '+S.w[k];
 if(!before){const old=readLog().flatMap(e=>e.ex).find(v=>v.n===wx.n);if(old)before='Last time: '+old.v;}
-wt.value=S.w[at]||'';wt.placeholder=before||'e.g. 8 kg';
+wt.value=S.w[at]??S.kg;wt.placeholder=before||'e.g. 8 kg';
 wt.oninput=()=>{S.w[at]=wt.value.trim();};
 wt.onkeydown=ev=>{if(ev.key==='Enter')wt.blur();};
 }
 document.getElementById('before').onclick=()=>{if(S.i){S.i--;step();}};
-document.getElementById('done').onclick=next;
+document.getElementById('done').onclick=()=>{/* the standard weight counts unless it was changed */
+if(S.kg&&wt&&S.w[at]===undefined)S.w[at]=S.kg;next();};
 const again=document.getElementById('restart');
 if(again)again.onclick=()=>{S.ms=0;S.last=Date.now();again.blur();tick();};
 document.getElementById('end').onclick=()=>{if(!confirm('End this workout?'))return;const run=S;if(!run.i&&!Object.values(run.w).some(Boolean)){show();return;}stop();offerSave(run,'Save what you did?');};

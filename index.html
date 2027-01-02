@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Workout Studio</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
@@ -87,6 +87,8 @@ a.entry{display:flex;justify-content:space-between;align-items:center;gap:10px;m
 .datebox{display:block;position:relative;margin-top:4px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:500}
 .datebox input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
 .datebox:focus-within{outline:2px solid var(--rose)}
+/* no double-tap or pinch zoom; scrolling still works */
+*{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
@@ -702,6 +704,7 @@ const run=S;
 stop();
 offerSave(run,'Workout complete');
 }
+['gesturestart','gesturechange','dblclick'].forEach(t=>document.addEventListener(t,ev=>ev.preventDefault(),{passive:false})); /* iPhone Safari ignores the viewport setting */
 addEventListener('hashchange',closeAsk);
 addEventListener('hashchange',show);
 show();

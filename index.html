@@ -202,6 +202,19 @@ if(rt.rounds){for(let i=1;i<=rt.rounds;i++)rt.list.forEach((x,k)=>{out.push({x,l
 else rt.list.forEach(x=>{for(let i=1;i<=(x.sets||1);i++)out.push({x,label:x.sets?'Set '+i+' of '+x.sets:'One time'});});
 return out;
 }
+/* rough length in minutes: timers, about 3 s a rep, plus a breather between sets */
+function minutes(rt){
+let sec=0;const mat=/^Mat/.test(rt.label);
+for(const s of steps(rt)){
+if(s.rest){sec+=s.rest;continue;}
+const x=s.x;
+if(x.t)sec+=x.t;
+else if(/km/.test(x.r))sec+=parseFloat(x.r)*600;
+else sec+=Math.max(...(x.r.match(/\d+/g)||[10]).map(Number))*(mat?2:3)*(/each/.test(x.r)?2:1);
+if(!rt.rest)sec+=mat?30:x.sets?60:20;
+}
+return Math.max(5,Math.round(sec/300)*5);
+}
 const amount=(x,rt)=>(x.sets?x.sets+' sets x ':'')+x.r;
 /* ---------- drawing ---------- */
 const NS=' stroke-linecap="round" stroke-linejoin="round" fill="none"';
@@ -466,13 +479,13 @@ if(place==='log'){if(c==='new')logForm({date:today()},'Log a workout');else logP
 const cats=Object.hasOwn(data,place)?data[place]:null;
 const title=place==='home'?'Home':'Gym';
 const rt=cats&&cats[c]&&cats[c][1][r];
-if(!cats){app.innerHTML='<div class="start">'+portrait()+'<p class="script">your studio</p><h1>Where are we training?</h1><div class="row"><a class="btn red" href="#home">Home</a><a class="btn red" href="#gym">Gym</a></div><div class="row"><a class="btn white" href="#log">My workout log</a></div><button id="refresh" aria-label="Refresh" title="Refresh">&#8635;</button></div>';document.getElementById('refresh').onclick=()=>location.reload();}
+if(!cats){app.innerHTML='<div class="start">'+portrait()+'<p class="script">Joleen&rsquo;s studio</p><h1>Where are we training?</h1><div class="row"><a class="btn red" href="#home">Home</a><a class="btn red" href="#gym">Gym</a></div><div class="row"><a class="btn white" href="#log">My workout log</a></div><button id="refresh" aria-label="Refresh" title="Refresh">&#8635;</button></div>';document.getElementById('refresh').onclick=()=>location.reload();}
 else if(rt){
 const info=[rt.rounds&&rt.rounds+' rounds',rt.rest&&rt.rest+' sec rest',rt.note].filter(Boolean).join(' · ');
-app.innerHTML='<a class="back" href="#'+place+'">&larr; Back</a><h1>'+cats[c][0]+'</h1><p class="script">'+title+' · '+variation(rt,Number(r))+'</p><p class="muted">'+info+'</p><div class="card"><ol>'+rt.list.map(x=>'<li>'+x.n+' <b>'+amount(x)+'</b></li>').join('')+'</ol></div><button id="go">Start workout</button>';
+app.innerHTML='<a class="back" href="#'+place+'">&larr; Back</a><h1>'+cats[c][0]+'</h1><p class="script">'+title+' · '+variation(rt,Number(r))+' · about '+minutes(rt)+' min</p><p class="muted">'+info+'</p><div class="card"><ol>'+rt.list.map(x=>'<li>'+x.n+' <b>'+amount(x)+'</b></li>').join('')+'</ol></div><button id="go">Start workout</button>';
 document.getElementById('go').onclick=()=>start(rt);
 }else{
-app.innerHTML='<a class="back" href="#">&larr; Back</a><h1>'+title+' workouts</h1>'+ordered(cats).map(([cat,i])=>'<h2>'+cat[0]+'</h2>'+cat[1].map((q,k)=>'<div class="row"><a class="btn alt" href="#'+place+'/'+i+'/'+k+'">'+variation(q,k)+'</a></div>').join('')).join('');
+app.innerHTML='<a class="back" href="#">&larr; Back</a><h1>'+title+' workouts</h1>'+ordered(cats).map(([cat,i])=>'<h2>'+cat[0]+'</h2>'+cat[1].map((q,k)=>'<div class="row"><a class="btn alt" href="#'+place+'/'+i+'/'+k+'">'+variation(q,k)+' &middot; '+minutes(q)+' min</a></div>').join('')).join('');
 }
 scrollTo(0,0);
 }

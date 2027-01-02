@@ -182,15 +182,15 @@ const both=(names,o)=>names.map(n=>e(n[0],o.r,n[1],{sets:o.sets}));
 const data={
 home:[
 ['Legs',[R('Leg day',[T('Side lunges',60,'sideLunge'),T('Sumo squat and arm circles',60,'sumoCircles'),T('Sumo squat and heel raise',60,'sumoHeel'),T('Lunges',60,'lunge'),T('Pilates frog presses',60,'frogPress'),T('Lying open and shut legs',60,'openShut')],{rounds:2,label:'Mat legs'})]],
-['Glutes',[R('Glute day',[T('Plank single leg lift',30,'plankLift'),T('Plank leg lift and cross',30,'plankCross'),T('Goblet squat pulse',30,'sumoPulse'),T('Single leg glute bridge',30,'oneBridge'),T('Glute bridge hold',30,'bridgeHold')],{rounds:3,label:'Mat glutes'})]],
+['Glutes',[R('Glute day',[T('Plank single leg lift',30,'plankLift'),T('Plank leg lift and cross',30,'plankCross'),T('Goblet squat pulse',30,'sumoPulse'),T('Single leg glute bridge',30,'oneBridge'),T('Glute bridge hold',30,'bridgeHold')],{rounds:3,label:'Mat glutes',mins:20})]],
 ['Arms',[R('Arm day',arms,{label:'Dumbbell arms'})]],
-['Abs',[R('Ab day',both([['Dead bugs','deadBug'],['Glute bridge','bridge'],['Glute bridge march','bridgeMarch'],['Alternate elbow to knee','bicycle'],['Plank','plank'],['Knee tuck to leg raise','tuckRaise'],['Reverse plank','reversePlank'],['Reverse plank to L sit','lsit']],{r:'30 reps',sets:3}),{label:'Mat abs'})]],
-['Full body',[R('Full body',[e('Weighted left arm raise to squat','12 reps','sideRaise',{w:6}),e('Weighted right arm raise to squat','12 reps','sideRaise',{w:6}),e('Dumbbell Romanian deadlift','12 reps','hinge',{w:7}),e('Weighted curtsy lunges','15 reps','curtsy',{w:6}),e('Weighted standing alternating crunch','30 reps','standCrunch',{w:6}),e('Push ups','10 reps','pushup'),e('Hip dips','30 reps','hipDip')],{rounds:3,note:'2–5 kg dumbbells',label:'Dumbbell full body routine'})]]
+['Abs',[R('Ab day',both([['Dead bugs','deadBug'],['Glute bridge','bridge'],['Glute bridge march','bridgeMarch'],['Alternate elbow to knee','bicycle'],['Plank','plank'],['Knee tuck to leg raise','tuckRaise'],['Reverse plank','reversePlank'],['Reverse plank to L sit','lsit']],{r:'30 reps',sets:3}),{label:'Mat abs',mins:45})]],
+['Full body',[R('Full body',[e('Weighted left arm raise to squat','12 reps','sideRaise',{w:6}),e('Weighted right arm raise to squat','12 reps','sideRaise',{w:6}),e('Dumbbell Romanian deadlift','12 reps','hinge',{w:7}),e('Weighted curtsy lunges','15 reps','curtsy',{w:6}),e('Weighted standing alternating crunch','30 reps','standCrunch',{w:6}),e('Push ups','10 reps','pushup'),e('Hip dips','30 reps','hipDip')],{rounds:3,note:'2–5 kg dumbbells',label:'Dumbbell full body routine',mins:40})]]
 ],
 gym:[
 ['Arms',[R('Arm day',arms,{label:'Standard arm routine'})]],
 ['Legs',[
-R('Legs 1',[T('Squat to lunge',45,'sqLunge'),T('Goblet squats',45,'squat',{w:7}),T('Sumo squat pulse',45,'sumoPulse'),T('Lateral lunge',45,'sideLunge')],{rounds:4,rest:15,label:'30 min legs'}),
+R('Legs 1',[T('Squat to lunge',45,'sqLunge'),T('Goblet squats',45,'squat',{w:7}),T('Sumo squat pulse',45,'sumoPulse'),T('Lateral lunge',45,'sideLunge')],{rounds:4,rest:15,label:'30 min legs',mins:25}),
 R('Legs 2',[e('Incline walk','30 min','walk',{t:1800}),e('Calf raises on side of treadmill','25 reps','calf',{sets:3}),e('Stretch','Take your time','stretch'),e('Plie squats','25 reps','sumo',{sets:3}),e('Curtsy lunge','12 reps','curtsy',{sets:3}),e('High knee lunge twist','12 reps','kneeTwist',{sets:3}),e('Inner thigh pulse up and down','15 reps','pliePulse',{sets:3}),e('Forward circles','15 reps','legCircle',{sets:3}),e('Backward circles','15 reps','legCircle',{sets:3,rev:1})],{label:'Legs and cardio'})]],
 ['Abs',[R('Ab day',[e('Run','1.6 km','run'),e('Weighted circles (weight plate)','20 each side','weightCircle'),e('Single leg march','30 each leg','march'),e('Knee taps','30 times','kneeTap'),T('Weighted dead bugs',60,'deadBug',{sets:3,w:6}),T('Bicycles',60,'bicycle',{sets:3}),e('Plank to knee tucks','12 reps','tuck',{sets:3}),e('Stretch','Take your time','stretch')],{label:'Abs and cardio'})]],
 ['Glutes',[R('Glute day',[e('Dumbbell Romanian deadlifts','10 reps · 10 kg each side','hinge',{sets:4,w:7}),e('Reverse lunge','10 reps · 5 kg each side','lunge',{sets:4,w:6}),e('Hip thrust','10 reps · 10–20 kg','thrust',{sets:4,w:10}),e('45 degree cable kickback','10 reps · 9 kg','cableKick',{sets:4}),e('Step ups','10 reps · 5–10 kg dumbbell','stepUp',{sets:4,w:6})],{label:'Full glute routine'})]],
@@ -204,6 +204,7 @@ return out;
 }
 /* rough length in minutes: timers, about 3 s a rep, plus a breather between sets */
 function minutes(rt){
+if(rt.mins)return rt.mins;
 let sec=0;const mat=/^Mat/.test(rt.label);
 for(const s of steps(rt)){
 if(s.rest){sec+=s.rest;continue;}

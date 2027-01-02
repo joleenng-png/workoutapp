@@ -458,7 +458,7 @@ app.innerHTML='<a class="back" href="#">&larr; Back</a><h1>'+title+' workouts</h
 scrollTo(0,0);
 }
 async function start(rt){
-S={list:steps(rt),i:0,paused:false,ms:0,last:Date.now(),anim:0,auto:!!rt.rest};
+S={list:steps(rt),i:0,ms:0,last:Date.now(),anim:0,auto:!!rt.rest};
 S.key=location.hash.slice(1);S.t0=Date.now();S.w={};
 step();
 clock=setInterval(tick,50);
@@ -471,7 +471,7 @@ const nextX=(S.list.slice(S.i+1).find(q=>q.x)||{}).x;
 /* weight box: for this exercise, or during a rest for the one just finished */
 const at=cur.rest?S.i-1:S.i,wx=S.list[at].x;
 const field=['walk','run','stretch'].includes(wx.m)?'':'<label>Weight used'+(cur.rest?' for '+wx.n:'')+' <small>(optional)</small><input id="wt" maxlength="20" autocomplete="off" enterkeyhint="done"></label>';
-const buttons=field+'<button id="done">'+(cur.rest?'Skip rest':'Done')+'</button><div class="row"><button class="alt" id="pause">'+(S.paused?'Resume':'Pause')+'</button><button class="alt" id="end">End workout</button></div>';
+const buttons=field+'<div class="row"><button class="alt" id="before"'+(S.i?'':' disabled')+'>&larr; Before</button><button id="done">'+(S.i===S.list.length-1?'Finish':'Next &rarr;')+'</button></div><div class="row"><button class="alt" id="end">End workout</button></div>';
 const head='<p class="muted">'+cur.label+' · step '+(S.i+1)+' of '+S.list.length+'</p>';
 const time=S.secs?'<p class="big" id="time"></p>':'';
 if(cur.rest){app.innerHTML=head+'<h1>Rest</h1>'+time+'<p class="script">next up: '+nextX.n+'</p>'+buttons;}
@@ -490,26 +490,20 @@ wt.value=S.w[at]||'';wt.placeholder=before||'e.g. 8 kg';
 wt.oninput=()=>{S.w[at]=wt.value.trim();};
 wt.onkeydown=ev=>{if(ev.key==='Enter')wt.blur();};
 }
-document.getElementById('done').disabled=S.paused;
+document.getElementById('before').onclick=()=>{if(S.i){S.i--;step();}};
 document.getElementById('done').onclick=next;
-document.getElementById('pause').onclick=pause;
 document.getElementById('end').onclick=()=>{if(!confirm('End this workout?'))return;const run=S;if(!run.i&&!Object.values(run.w).some(Boolean)){show();return;}stop();offerSave(run,'Save what you did?');};
 tick();scrollTo(0,0);
 }
 function tick(){
 if(!S||!S.list[S.i])return;
 const now=Date.now(),d=now-S.last;S.last=now;
-if(!S.paused){S.ms+=d;S.anim+=d;}
+S.ms+=d;S.anim+=d;
 const x=S.list[S.i].x,fig=document.getElementById('fig');
 if(x&&fig){const ph=S.anim/3600*2*Math.PI;fig.innerHTML=draw(x.m,(1-Math.cos(ph))/2,x.w,ph,x.rev);}
 const el=document.getElementById('time');
 if(el&&S.secs){const left=Math.max(0,Math.ceil(S.secs-S.ms/1000));el.textContent=left?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):"Time's up!";
-if(!left&&S.auto&&!S.paused)next();}
-}
-function pause(){
-S.paused=!S.paused;
-document.getElementById('pause').textContent=S.paused?'Resume':'Pause';
-document.getElementById('done').disabled=S.paused;
+if(!left&&S.auto)next();}
 }
 function next(){
 S.i++;

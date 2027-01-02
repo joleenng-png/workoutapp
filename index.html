@@ -438,8 +438,68 @@ function stop(){clearInterval(clock);S=null;if(lock){lock.release().catch(()=>{}
 /* ---------- workout log (saved in this browser) ---------- */
 const KEY='workoutLog';
 const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function readLog(){try{const v=JSON.parse(localStorage.getItem(KEY));return Array.isArray(v)?v:[];}catch(err){return [];}}
-function writeLog(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true;}catch(err){alert('Could not save. Your browser may be blocking storage, for example in private mode.');return false;}}
+/* accounts: when signed in, the log lives in Firebase (and is cached on the phone); when not, on this phone only */
+const FB_CONFIG={apiKey:'AIzaSyB4rUp8Ua_AnpExGsZAp7gwucG4FQLeVbg',authDomain:'joleens-studio.firebaseapp.com',projectId:'joleens-studio',storageBucket:'joleens-studio.firebasestorage.app',messagingSenderId:'125688763642',appId:'1:125688763642:web:8a21e7ace4a4aa3f896543'};
+const FB='https://www.gstatic.com/firebasejs/13.5.1/';
+let fb=null,user=null,cloud=[],unsub=null,syncError='';
+function localLog(){try{const v=JSON.parse(localStorage.getItem(KEY));return Array.isArray(v)?v:[];}catch(err){return [];}}
+function readLog(){return user?cloud.slice():localLog();}
+const entryRef=id=>fb.doc(fb.db,'users',user.uid,'log',id);
+const syncFailed=err=>{syncError=err.code||'unknown';alert('Your workout could not be saved online ('+syncError+').');};
+function writeLog(v){
+if(user){
+const old=new Map(cloud.map(e=>[e.id,e])),batch=fb.writeBatch(fb.db);
+v.forEach(e=>{if(JSON.stringify(old.get(e.id))!==JSON.stringify(e))batch.set(entryRef(e.id),e);old.delete(e.id);});
+old.forEach((e,id)=>batch.delete(entryRef(id)));
+cloud=v;batch.commit().catch(syncFailed);return true;
+}
+try{localStorage.setItem(KEY,JSON.stringify(v));return true;}catch(err){alert('Could not save. Your browser may be blocking storage, for example in private mode.');return false;}
+}
+/* move workouts saved on this phone into the signed-in account; kept on the phone until the server has them */
+function uploadLocal(){
+const local=localLog();
+if(!user||!local.length||!confirm('Add the '+local.length+' workout(s) saved on this phone to this account?'))return;
+const batch=fb.writeBatch(fb.db);
+local.slice(0,500).forEach(e=>batch.set(entryRef(e.id),e));
+batch.commit().then(()=>{localStorage.setItem(KEY,JSON.stringify(local.slice(500)));redraw();}).catch(syncFailed);
+}
+/* redraw after sign-in or new data, but never in the middle of a workout or a form */
+function redraw(){if(['','#log','#account'].includes(location.hash)&&!document.getElementById('f')&&!document.getElementById('auth'))show();}
+const fbReady=(async()=>{
+const [a,au,fs]=await Promise.all(['app','auth','firestore'].map(n=>import(FB+'firebase-'+n+'.js')));
+const app=a.initializeApp(FB_CONFIG);
+let db;try{db=fs.initializeFirestore(app,{localCache:fs.persistentLocalCache()});}catch(err){db=fs.getFirestore(app);}
+fb=Object.assign({},au,fs,{auth:au.getAuth(app),db});
+au.onAuthStateChanged(fb.auth,u=>{
+if(unsub)unsub();unsub=null;user=u;cloud=[];syncError='';
+if(u)unsub=fs.onSnapshot(fs.collection(db,'users',u.uid,'log'),snap=>{cloud=snap.docs.map(d=>d.data()).sort((x,y)=>y.date.localeCompare(x.date)||y.id.localeCompare(x.id));redraw();},err=>{syncError=err.code||'unknown';redraw();});
+const form=document.getElementById('auth');if(form)form.removeAttribute('id');
+redraw();
+});
+return true;
+})().catch(()=>false);
+const AUTH_ERRORS={'auth/invalid-credential':'Wrong email or password.','auth/email-already-in-use':'That email already has an account. Tap Sign in.','auth/weak-password':'Use a password of at least 6 characters.','auth/invalid-email':'Check your email address.','auth/missing-password':'Type your password.','auth/missing-email':'Type your email address.','auth/network-request-failed':'No connection. Try again.','auth/too-many-requests':'Too many tries. Wait a few minutes.','auth/operation-not-allowed':'Email sign-in is not switched on yet.'};
+function accountPage(){
+const back='<a class="back" href="#">&larr; Home</a>';
+if(user){
+const n=localLog().length;
+app.innerHTML=back+'<h1>My account</h1><p class="script">'+esc(user.email)+'</p><p class="muted">'+(syncError?'Could not sync your log ('+esc(syncError)+').':'Your workout log is saved to this account.')+'</p>'+(n?'<div class="row"><button id="upload">Add '+n+' workout(s) from this phone</button></div>':'')+'<div class="row"><button id="out">Sign out</button></div>';
+const up=document.getElementById('upload');if(up)up.onclick=uploadLocal;
+document.getElementById('out').onclick=()=>fb.signOut(fb.auth);
+return;
+}
+app.innerHTML=back+'<h1>Sign in</h1><p class="muted">Keep your workout log safe online.</p><form id="auth"><label>Email<input type="email" id="email" autocomplete="email" required></label><label>Password<input type="password" id="pass" autocomplete="current-password" minlength="6" required></label><p class="script" id="msg" role="alert"></p><div class="row"><button type="submit">Sign in</button></div><div class="row"><button type="button" id="create">Create account</button></div><a class="demo" href="#account" id="forgot">Forgot password?</a></form>';
+const form=document.getElementById('auth'),$=id=>form.querySelector('#'+id),say=t=>{$('msg').textContent=t;};
+const run=async(fn,done)=>{
+say('One moment…');
+if(!await fbReady){say('Could not reach the sign-in service. Check your connection and refresh.');return;}
+try{await fn($('email').value.trim(),$('pass').value);done();}catch(err){say(AUTH_ERRORS[err.code]||'That did not work ('+(err.code||err.message)+').');}
+};
+const signedIn=()=>{show();uploadLocal();};
+form.onsubmit=ev=>{ev.preventDefault();run((e,p)=>fb.signInWithEmailAndPassword(fb.auth,e,p),signedIn);};
+$('create').onclick=()=>{if(form.reportValidity())run((e,p)=>fb.createUserWithEmailAndPassword(fb.auth,e,p),signedIn);};
+$('forgot').onclick=ev=>{ev.preventDefault();if(!$('email').value.trim()){say('Type your email address first.');return;}run(e=>fb.sendPasswordResetEmail(fb.auth,e),()=>say('If that email has an account, a reset link is on its way. Check spam too.'));};
+}
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 const variation=(rt,k)=>rt.label||'Workout variation '+(k+1);
 const ORDER=['Arms','Abs','Legs','Glutes','Full body','Back','Stretches'];
@@ -497,7 +557,7 @@ function logPage(){
 const all=readLog(),list=picked?all.filter(e=>e.date===picked):all;
 const card=e=>'<div class="card"><p class="script">'+esc(e.date)+'</p><p><b>'+esc(e.title)+'</b>'+(e.mins?' · '+esc(e.mins)+' min':'')+'</p>'+(e.ex.length?'<ul>'+e.ex.map(v=>'<li>'+esc(v.n)+': '+esc(v.v)+'</li>').join('')+'</ul>':'')+(e.notes?'<p>'+esc(e.notes)+'</p>':'')+'<div class="row"><button class="alt" data-edit="'+esc(e.id)+'">Edit</button><button class="alt" data-del="'+esc(e.id)+'">Delete</button></div></div>';
 const add=picked&&picked>today()?'':'<div class="row"><button id="add">Add a workout'+(picked?' on this day':'')+'</button></div>';
-app.innerHTML='<a class="back" href="#">&larr; Home</a><h1>My workout log</h1>'+calendar(all)+(picked?'<p class="script">'+picked+(list.length?'':' · nothing logged')+'</p>':'<p class="script">'+all.length+' workout'+(all.length===1?'':'s')+' saved</p>')+add+list.map(card).join('')+(picked?'<div class="row"><button class="alt" id="every">Show all workouts</button></div>':'')+(all.length?'<button class="alt" id="backup">Download a backup</button>':'');
+app.innerHTML='<a class="back" href="#">&larr; Home</a><h1>My workout log</h1><a class="demo" href="#account">'+(user?(syncError?'Sync problem · My account':'Saved to '+esc(user.email)):'Saved on this phone only · Sign in')+'</a>'+calendar(all)+(picked?'<p class="script">'+picked+(list.length?'':' · nothing logged')+'</p>':'<p class="script">'+all.length+' workout'+(all.length===1?'':'s')+' saved</p>')+add+list.map(card).join('')+(picked?'<div class="row"><button class="alt" id="every">Show all workouts</button></div>':'')+(all.length?'<button class="alt" id="backup">Download a backup</button>':'');
 const on=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn;};
 const move=n=>{shown=new Date(shown.getFullYear(),shown.getMonth()+n,1);picked=null;logPage();};
 on('prev',()=>move(-1));on('next',()=>move(1));
@@ -528,11 +588,12 @@ return '<svg class="portrait" viewBox="0 0 240 300" aria-hidden="true"><defs><li
 function show(){
 stop();
 const [place,c,r]=location.hash.slice(1).split('/');
+if(place==='account'){accountPage();scrollTo(0,0);return;}
 if(place==='log'){if(c==='new')logForm({date:today()},'Log a workout');else logPage();return;}
 const cats=Object.hasOwn(data,place)?data[place]:null;
 const title=place==='home'?'Home':'Gym';
 const rt=cats&&cats[c]&&cats[c][1][r];
-if(!cats){app.innerHTML='<div class="start">'+portrait()+'<p class="script">Joleen&rsquo;s studio</p><h1>Where are we training?</h1><div class="row"><a class="btn red" href="#home">Home</a><a class="btn red" href="#gym">Gym</a></div><div class="row"><a class="btn white" href="#log">My workout log</a></div><button id="refresh" aria-label="Refresh" title="Refresh">&#8635;</button></div>';document.getElementById('refresh').onclick=()=>location.reload();}
+if(!cats){app.innerHTML='<div class="start">'+portrait()+'<p class="script">Joleen&rsquo;s studio</p><h1>Where are we training?</h1><div class="row"><a class="btn red" href="#home">Home</a><a class="btn red" href="#gym">Gym</a></div><div class="row"><a class="btn white" href="#log">My workout log</a></div><a class="demo" href="#account">'+(user?'Signed in · My account':'Sign in to save your log online')+'</a><button id="refresh" aria-label="Refresh" title="Refresh">&#8635;</button></div>';document.getElementById('refresh').onclick=()=>location.reload();}
 else if(rt){
 const info=[rt.rounds&&rt.rounds+' rounds',rt.rest&&rt.rest+' sec rest',rt.note].filter(Boolean).join(' · ');
 app.innerHTML='<a class="back" href="#'+place+'">&larr; Back</a><h1>'+cats[c][0]+'</h1><p class="script">'+title+' · '+variation(rt,Number(r))+' · about '+minutes(rt)+' min</p><p class="muted">'+info+'</p><div class="card"><ol>'+rt.list.map(x=>'<li>'+x.n+' <b>'+amount(x)+'</b></li>').join('')+'</ol></div><button id="go">Start workout</button>';
